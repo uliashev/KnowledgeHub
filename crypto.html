@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный конспект по криптографии</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .nav-link {
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-link.active {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .nav-link:not(.active):hover {
+            background-color: #e0e7ff;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .code-block {
+            background-color: #1f2937;
+            color: #d1d5db;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: #4b5563;
+            color: white;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+        .copy-btn:hover {
+            background-color: #6b7280;
+        }
+        .diagram-container {
+            border: 2px dashed #d1d5db;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            min-height: 200px;
+        }
+        .quiz-option {
+            cursor: pointer;
+            border: 2px solid #e5e7eb;
+            transition: all 0.2s;
+        }
+        .quiz-option:hover {
+            border-color: #4f46e5;
+            background-color: #e0e7ff;
+        }
+        .quiz-option.correct {
+            border-color: #10b981;
+            background-color: #d1fae5;
+        }
+        .quiz-option.incorrect {
+            border-color: #ef4444;
+            background-color: #fee2e2;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-white shadow-md sticky top-0 z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                        <h1 class="text-2xl font-bold text-gray-900">Криптография в Backend</h1>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow container mx-auto p-4 sm:p-6 lg:p-8">
+            <div class="flex flex-col md:flex-row gap-8">
+                <!-- Navigation -->
+                <aside class="md:w-1/4 lg:w-1/5">
+                    <nav id="navigation" class="flex flex-col space-y-2">
+                        <a data-target="intro" class="nav-link active font-semibold p-3 rounded-lg text-left">Введение и принципы</a>
+                        <a data-target="approaches" class="nav-link font-semibold p-3 rounded-lg text-left">Основные подходы</a>
+                        <a data-target="backend_app" class="nav-link font-semibold p-3 rounded-lg text-left">Применение в Backend</a>
+                        <a data-target="practice" class="nav-link font-semibold p-3 rounded-lg text-left">Практические аспекты</a>
+                        <a data-target="future" class="nav-link font-semibold p-3 rounded-lg text-left">Новые вызовы</a>
+                        <a data-target="quiz" class="nav-link font-semibold p-3 rounded-lg text-left">Тест для самопроверки</a>
+                    </nav>
+                </aside>
+
+                <!-- Content Area -->
+                <div class="flex-grow md:w-3/4 lg:w-4/5">
+                    <!-- Introduction Tab -->
+                    <div id="intro" class="tab-content active space-y-6">
+                        <h2 class="text-3xl font-bold border-b pb-2">Основы криптографии и ее роль</h2>
+                        <p class="text-lg">Криптография — это наука о методах обеспечения конфиденциальности, целостности, аутентификации и неотказуемости информации. Она является фундаментальным компонентом IT-безопасности.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="card p-6">
+                                <h3 class="font-bold text-xl mb-2 text-indigo-700">Конфиденциальность</h3>
+                                <p>Гарантия того, что доступ к информации имеют только авторизованные лица. Зашифрованное сообщение может прочитать лишь тот, у кого есть правильный ключ.</p>
+                            </div>
+                            <div class="card p-6">
+                                <h3 class="font-bold text-xl mb-2 text-indigo-700">Целостность</h3>
+                                <p>Обеспечение сохранности данных в первоначальном виде. Позволяет убедиться, что информация не была изменена в процессе передачи или хранения.</p>
+                            </div>
+                            <div class="card p-6">
+                                <h3 class="font-bold text-xl mb-2 text-indigo-700">Аутентификация</h3>
+                                <p>Подтверждение подлинности участников обмена данными. Система проверяет, что пользователь или сервер действительно является тем, за кого себя выдает.</p>
+                            </div>
+                            <div class="card p-6">
+                                <h3 class="font-bold text-xl mb-2 text-indigo-700">Неотказуемость</h3>
+                                <p>Обеспечение доказательства авторства. Отправитель не может впоследствии отказаться от факта отправки сообщения.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Approaches Tab -->
+                    <div id="approaches" class="tab-content space-y-6">
+                        <h2 class="text-3xl font-bold border-b pb-2">Основные криптографические подходы</h2>
+
+                        <!-- Symmetric Encryption -->
+                        <div class="card p-6">
+                            <h3 class="text-2xl font-bold text-indigo-700 mb-3">1. Симметричное шифрование</h3>
+                            <p class="mb-4">Используется <strong>один и тот же секретный ключ</strong> для шифрования и дешифрования. Отличается высокой скоростью.</p>
+                            <div class="diagram-container flex flex-col items-center justify-center text-center p-4 bg-gray-50 rounded-lg">
+                                 <p class="font-semibold">Отправитель</p>
+                                 <div class="flex items-center space-x-2 my-2">
+                                     <span>Текст</span>
+                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                     <div class="bg-indigo-200 p-2 rounded-md">Шифрование (Ключ K)</div>
+                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                     <span>Шифротекст</span>
+                                 </div>
+                                 <div class="w-full border-t my-4 border-gray-300"></div>
+                                 <p class="font-semibold">Получатель</p>
+                                 <div class="flex items-center space-x-2 my-2">
+                                     <span>Шифротекст</span>
+                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                     <div class="bg-indigo-200 p-2 rounded-md">Дешифрование (Ключ K)</div>
+                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                     <span>Текст</span>
+                                 </div>
+                            </div>
+                            <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                               <div><strong class="text-green-600">Преимущества:</strong> Высокая скорость, идеально для больших объемов данных.</div>
+                               <div><strong class="text-red-600">Недостатки:</strong> Проблема безопасного распределения ключей.</div>
+                            </div>
+                            <div class="mt-2"><strong>Алгоритмы:</strong> AES (стандарт), 3DES, DES (устарел).</div>
+                        </div>
+
+                        <!-- Asymmetric Encryption -->
+                        <div class="card p-6">
+                            <h3 class="text-2xl font-bold text-indigo-700 mb-3">2. Асимметричное шифрование</h3>
+                            <p class="mb-4">Используется пара математически связанных ключей: <strong>публичный</strong> (для шифрования) и <strong>приватный</strong> (для дешифрования).</p>
+                             <div class="diagram-container p-4 bg-gray-50 rounded-lg text-center">
+                                <div class="flex flex-col md:flex-row md:justify-around items-center">
+                                    <div class="w-full md:w-1/2 p-2">
+                                        <p class="font-semibold">Шифрование (отправка)</p>
+                                        <div class="flex items-center justify-center space-x-2 my-2">
+                                            <span>Текст</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                            <div class="bg-green-200 p-2 rounded-md">Публичный ключ</div>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                            <span>Шифротекст</span>
+                                        </div>
+                                    </div>
+                                    <div class="w-full md:w-1/2 p-2 mt-4 md:mt-0">
+                                        <p class="font-semibold">Дешифрование (получение)</p>
+                                        <div class="flex items-center justify-center space-x-2 my-2">
+                                            <span>Шифротекст</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                            <div class="bg-red-200 p-2 rounded-md">Приватный ключ</div>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                            <span>Текст</span>
+                                        </div>
+                                    </div>
+                                </div>
+                             </div>
+                            <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                               <div><strong class="text-green-600">Преимущества:</strong> Безопасное распределение ключей, возможность цифровой подписи.</div>
+                               <div><strong class="text-red-600">Недостатки:</strong> Низкая скорость, ресурсоемкость.</div>
+                            </div>
+                             <div class="mt-2"><strong>Алгоритмы:</strong> RSA, ECC.</div>
+                        </div>
+
+                        <!-- Hashing -->
+                        <div class="card p-6">
+                            <h3 class="text-2xl font-bold text-indigo-700 mb-3">3. Хеширование</h3>
+                            <p class="mb-4"><strong>Односторонняя (необратимая)</strong> функция, преобразующая данные любой длины в строку фиксированной длины (хеш).</p>
+                            <div class="diagram-container flex items-center justify-center text-center p-4 bg-gray-50 rounded-lg">
+                                <span>"password123"</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mx-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                <div class="bg-yellow-200 p-2 rounded-md">SHA-256</div>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mx-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                <span class="break-all font-mono text-sm">ef92b778bafe...</span>
+                            </div>
+                            <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                               <div><strong class="text-green-600">Применение:</strong> Проверка целостности данных, безопасное хранение паролей.</div>
+                               <div><strong class="text-red-600">Особенность:</strong> Необратимость — восстановить исходные данные из хеша невозможно.</div>
+                            </div>
+                            <div class="mt-2"><strong>Алгоритмы:</strong> SHA-2 (SHA-256), SHA-3, MD5 (устарел).</div>
+                        </div>
+                    </div>
+
+                    <!-- Backend Application Tab -->
+                    <div id="backend_app" class="tab-content space-y-6">
+                        <h2 class="text-3xl font-bold border-b pb-2">Применение в Backend</h2>
+
+                        <div class="card p-6">
+                            <h3 class="text-2xl font-bold mb-3">Защита данных в покое (Data at Rest)</h3>
+                            <p>Защита информации, хранящейся в базах данных, файловых хранилищах и т.д.</p>
+                            <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div class="border p-4 rounded-lg">
+                                    <h4 class="font-bold text-lg text-indigo-700">Прозрачное шифрование (TDE)</h4>
+                                    <p class="mt-2">Шифрование на уровне СУБД (MS SQL, Oracle). Данные шифруются при записи на диск и дешифруются при чтении. Просто во внедрении, не требует изменения кода приложения.</p>
+                                </div>
+                                <div class="border p-4 rounded-lg">
+                                    <h4 class="font-bold text-lg text-indigo-700">Шифрование на уровне приложения</h4>
+                                    <p class="mt-2">Приложение само шифрует данные перед записью в БД. Обеспечивает максимальный контроль, но усложняет логику приложения (например, поиск по зашифрованным полям).</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card p-6">
+                            <h3 class="text-2xl font-bold mb-3">Защита данных в пути (Data in Transit)</h3>
+                            <p>Обеспечение безопасности данных при их передаче по сети. Основной инструмент — <strong>TLS/SSL</strong>.</p>
+                            <div class="mt-4 bg-gray-50 p-6 rounded-lg">
+                                <h4 class="font-bold text-xl mb-4 text-center">Гибридное шифрование в TLS/HTTPS</h4>
+                                <ol class="list-decimal list-inside space-y-3">
+                                    <li>
+                                        <strong>TLS Handshake (Рукопожатие):</strong>
+                                        <ul class="list-disc list-inside ml-6 mt-2 text-gray-700">
+                                            <li>Клиент и сервер устанавливают безопасный канал.</li>
+                                            <li>Используется <strong>асимметричное шифрование</strong> для аутентификации сервера (проверка сертификата) и безопасного обмена сессионным ключом.</li>
+                                        </ul>
+                                    </li>
+                                    <li>
+                                        <strong>Передача данных:</strong>
+                                        <ul class="list-disc list-inside ml-6 mt-2 text-gray-700">
+                                            <li>После рукопожатия весь трафик шифруется с помощью сгенерированного сессионного ключа.</li>
+                                            <li>Используется быстрое <strong>симметричное шифрование (AES)</strong> для обеспечения высокой производительности.</li>
+                                        </ul>
+                                    </li>
+                                </ol>
+                                <p class="mt-4 text-center font-semibold bg-indigo-100 text-indigo-800 p-3 rounded-md">Такой гибридный подход сочетает безопасность асимметричного и скорость симметричного шифрования.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Practical Aspects Tab -->
+                    <div id="practice" class="tab-content space-y-6">
+                        <h2 class="text-3xl font-bold border-b pb-2">Практические аспекты</h2>
+
+                        <div class="card p-6">
+                           <h3 class="text-2xl font-bold mb-3">Управление ключами</h3>
+                           <ul class="list-disc list-inside space-y-2">
+                               <li><strong>Генерация:</strong> Использовать криптографически стойкие генераторы случайных чисел.</li>
+                               <li><strong>Хранение:</strong> Никогда не хранить ключи в исходном коде. Использовать переменные окружения или системы управления секретами (Vault, AWS KMS).</li>
+                               <li><strong>Ротация:</strong> Регулярно менять ключи и сертификаты для минимизации рисков.</li>
+                               <li><strong>Доступ:</strong> Применять принцип наименьших привилегий.</li>
+                           </ul>
+                        </div>
+
+                        <div class="card p-6">
+                           <h3 class="text-2xl font-bold mb-3">Пример на Python: Симметричное шифрование с `cryptography`</h3>
+                           <p class="mb-2">Использование `Fernet` для простого и безопасного шифрования.</p>
+                           <div class="code-block">
+                               <button class="copy-btn">Копировать</button>
+                               <pre><code>from cryptography.fernet import Fernet
+
+# 1. Generate a key (do this once and store it securely)
+key = Fernet.generate_key()
+print(f"Generated Key: {key.decode()}")
+
+# 2. Create a Fernet instance
+f = Fernet(key)
+
+# 3. Encrypt data
+original_data = b"This is a secret message for backend developers."
+token = f.encrypt(original_data)
+print(f"\nEncrypted Token: {token.decode()}")
+
+# 4. Decrypt data
+decrypted_data = f.decrypt(token)
+print(f"\nDecrypted Data: {decrypted_data.decode()}")
+
+assert original_data == decrypted_data</code></pre>
+                           </div>
+                        </div>
+
+                        <div class="card p-6">
+                           <h3 class="text-2xl font-bold mb-3">Распространенные ошибки (OWASP Top 10: Cryptographic Failures)</h3>
+                           <ul class="list-disc list-inside space-y-2 text-red-600">
+                               <li>Использование устаревших или слабых алгоритмов (MD5, DES, RC4).</li>
+                               <li>Некорректное управление ключами (хранение в коде, отсутствие ротации).</li>
+                               <li>Передача конфиденциальных данных по незащищенному HTTP.</li>
+                               <li>Неправильное использование криптографических библиотек (неверные параметры, небезопасные режимы).</li>
+                           </ul>
+                        </div>
+                    </div>
+
+                    <!-- Future Tab -->
+                    <div id="future" class="tab-content space-y-6">
+                        <h2 class="text-3xl font-bold border-b pb-2">За горизонтом: Новые вызовы и решения</h2>
+
+                        <div class="card p-6">
+                            <h3 class="text-2xl font-bold text-indigo-700 mb-3">Постквантовая криптография (PQC)</h3>
+                            <p>Разработка алгоритмов, устойчивых к атакам как классических, так и квантовых компьютеров. Современные асимметричные алгоритмы (RSA, ECC) уязвимы для атак с использованием квантового алгоритма Шора.</p>
+                            <div class="mt-4 bg-yellow-100 text-yellow-800 p-4 rounded-lg">
+                                <strong>Зачем это нужно сейчас?</strong> Угроза "Harvest now, decrypt later" (собирай сейчас, расшифровывай потом): злоумышленники могут сегодня перехватывать зашифрованные данные, чтобы расшифровать их в будущем, когда появятся мощные квантовые компьютеры.
+                            </div>
+                        </div>
+
+                        <div class="card p-6">
+                            <h3 class="text-2xl font-bold text-indigo-700 mb-3">Гомоморфное шифрование</h3>
+                            <p>Инновационная форма шифрования, которая позволяет выполнять вычисления над зашифрованными данными, <strong>не расшифровывая их</strong>. Это открывает новые возможности для обеспечения конфиденциальности при обработке данных сторонними сервисами (например, в облаке).</p>
+                             <div class="mt-4 diagram-container flex flex-col items-center justify-center text-center p-4 bg-gray-50 rounded-lg">
+                                <p>Зашифрованное число X</p>
+                                <span class="text-2xl font-bold my-2">+</span>
+                                <p>Зашифрованное число Y</p>
+                                <span class="text-2xl font-bold my-2">=</span>
+                                <div class="bg-indigo-200 p-3 rounded-md">Зашифрованный результат (X+Y)</div>
+                                <p class="mt-2 text-sm text-gray-600">(Вычисления происходят без доступа к исходным X и Y)</p>
+                             </div>
+                        </div>
+                    </div>
+
+                     <!-- Quiz Tab -->
+                    <div id="quiz" class="tab-content space-y-8">
+                        <h2 class="text-3xl font-bold border-b pb-2">Тест для самопроверки</h2>
+                        <div id="quiz-container">
+                           <!-- Questions will be injected here by JS -->
+                        </div>
+                        <div class="flex justify-between items-center mt-6">
+                            <button id="restart-quiz" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors">Начать заново</button>
+                            <div id="quiz-score" class="text-lg font-semibold"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            // Navigation logic
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    // Update active link
+                    navLinks.forEach(navLink => navLink.classList.remove('active'));
+                    link.classList.add('active');
+
+                    // Update active tab
+                    const targetId = link.getAttribute('data-target');
+                    tabContents.forEach(tab => {
+                        if (tab.id === targetId) {
+                            tab.classList.add('active');
+                        } else {
+                            tab.classList.remove('active');
+                        }
+                    });
+                });
+            });
+
+            // Copy-to-clipboard logic
+            document.querySelectorAll('.copy-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const code = button.nextElementSibling.querySelector('code').innerText;
+                    const textarea = document.createElement('textarea');
+                    textarea.value = code;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    try {
+                        document.execCommand('copy');
+                        button.textContent = 'Скопировано!';
+                    } catch (err) {
+                        button.textContent = 'Ошибка!';
+                        console.error('Failed to copy text: ', err);
+                    }
+                    document.body.removeChild(textarea);
+                    setTimeout(() => {
+                        button.textContent = 'Копировать';
+                    }, 2000);
+                });
+            });
+
+            // Quiz logic
+            const quizContainer = document.getElementById('quiz-container');
+            const restartButton = document.getElementById('restart-quiz');
+            const scoreDisplay = document.getElementById('quiz-score');
+
+            const quizData = [
+                {
+                    question: "Какой тип шифрования использует один и тот же ключ для шифрования и дешифрования и отличается высокой скоростью?",
+                    options: ["Асимметричное", "Симметричное", "Хеширование", "Гомоморфное"],
+                    answer: "Симметричное"
+                },
+                {
+                    question: "Для какой цели в основном используется хеширование?",
+                    options: ["Безопасный обмен ключами", "Шифрование больших файлов", "Проверка целостности данных и хранение паролей", "Цифровая подпись"],
+                    answer: "Проверка целостности данных и хранение паролей"
+                },
+                {
+                    question: "Какой протокол является стандартом для защиты данных в пути (например, в браузере)?",
+                    options: ["HTTP", "FTP", "TLS/HTTPS", "SMTP"],
+                    answer: "TLS/HTTPS"
+                },
+                {
+                    question: "В TLS-рукопожатии для безопасного обмена сессионным ключом используется...",
+                    options: ["Симметричное шифрование", "Асимметричное шифрование", "Только хеширование", "Сжатие данных"],
+                    answer: "Асимметричное шифрование"
+                },
+                 {
+                    question: "Какой из этих алгоритмов считается устаревшим и небезопасным для использования?",
+                    options: ["AES-256", "SHA-3", "RSA", "MD5"],
+                    answer: "MD5"
+                },
+                {
+                    question: "Где наиболее безопасно хранить криптографические ключи?",
+                    options: ["В исходном коде приложения", "В файле конфигурации в репозитории", "В системе управления секретами (например, Vault)", "В текстовом файле на сервере"],
+                    answer: "В системе управления секретами (например, Vault)"
+                }
+            ];
+
+            let currentScore = 0;
+            let questionsAnswered = 0;
+
+            function loadQuiz() {
+                quizContainer.innerHTML = '';
+                currentScore = 0;
+                questionsAnswered = 0;
+                updateScore();
+
+                quizData.forEach((item, index) => {
+                    const questionElement = document.createElement('div');
+                    questionElement.classList.add('card', 'p-6', 'mb-6');
+                    questionElement.innerHTML = `
+                        <p class="font-semibold text-lg mb-4">${index + 1}. ${item.question}</p>
+                        <div class="space-y-3">
+                            ${item.options.map(option => `
+                                <div class="quiz-option p-3 rounded-lg border-2">
+                                    ${option}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+
+                    const options = questionElement.querySelectorAll('.quiz-option');
+                    options.forEach(option => {
+                        option.addEventListener('click', (e) => {
+                            // Prevent re-answering
+                            if (questionElement.classList.contains('answered')) return;
+
+                            questionElement.classList.add('answered');
+                            questionsAnswered++;
+
+                            const selectedAnswer = e.target.innerText.trim();
+                            if (selectedAnswer === item.answer) {
+                                e.target.classList.add('correct');
+                                currentScore++;
+                            } else {
+                                e.target.classList.add('incorrect');
+                                // Highlight correct answer
+                                options.forEach(opt => {
+                                    if(opt.innerText.trim() === item.answer) {
+                                        opt.classList.add('correct');
+                                    }
+                                });
+                            }
+                            updateScore();
+                        });
+                    });
+                    quizContainer.appendChild(questionElement);
+                });
+            }
+
+            function updateScore() {
+                scoreDisplay.textContent = `Результат: ${currentScore} / ${quizData.length}`;
+            }
+
+            restartButton.addEventListener('click', loadQuiz);
+
+            // Initial load
+            loadQuiz();
+        });
+    </script>
+
+  <a href="./index.html" class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 rounded-full bg-blue-600 text-white px-4 py-2 shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" aria-label="Домой">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M4 10v10a1 1 0 001 1h4a1 1 0 001-1v-6h4v6a1 1 0 001 1h4a1 1 0 001-1V10" />
+    </svg>
+    <span class="hidden sm:inline">Домой</span>
+  </a>
+
+</body>
+</html>
