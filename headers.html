@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный конспект по HTTP Заголовкам</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+        .active-nav {
+            background-color: #374151;
+            color: #ffffff;
+        }
+        section h2 {
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-gray-800 text-white p-4 fixed h-full overflow-y-auto hidden md:block">
+            <h1 class="text-2xl font-bold mb-6 text-blue-400">HTTP Заголовки</h1>
+            <nav id="sidebar-nav">
+                <ul class="space-y-2">
+                    <li><a href="#intro" class="nav-link flex items-center px-3 py-2 rounded-md hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        Введение
+                    </a></li>
+                    <li><a href="#classification" class="nav-link flex items-center px-3 py-2 rounded-md hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        Классификация
+                    </a></li>
+                    <li><a href="#request" class="nav-link flex items-center px-3 py-2 rounded-md hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7l4-4m0 0l4 4m-4-4v18"></path></svg>
+                        Заголовки Запроса
+                    </a></li>
+                    <li><a href="#response" class="nav-link flex items-center px-3 py-2 rounded-md hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 17l-4 4m0 0l-4-4m4 4V3"></path></svg>
+                        Заголовки Ответа
+                    </a></li>
+                    <li><a href="#performance" class="nav-link flex items-center px-3 py-2 rounded-md hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        Производительность
+                    </a></li>
+                    <li><a href="#security" class="nav-link flex items-center px-3 py-2 rounded-md hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        Безопасность
+                    </a></li>
+                    <li><a href="#evolution" class="nav-link flex items-center px-3 py-2 rounded-md hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        Эволюция
+                    </a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="ml-0 md:ml-64 p-6 md:p-8 w-full">
+
+            <!-- Mobile Header -->
+            <div class="md:hidden mb-6 flex justify-between items-center bg-gray-800 text-white -m-6 p-4">
+                 <h1 class="text-xl font-bold text-blue-400">HTTP Заголовки</h1>
+                 <button id="mobile-menu-button" class="text-white focus:outline-none">
+                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                 </button>
+            </div>
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden fixed inset-0 bg-gray-800 z-50 p-4">
+                <div class="flex justify-end">
+                    <button id="close-mobile-menu" class="text-white focus:outline-none">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <nav id="mobile-nav-links" class="mt-8">
+                     <!-- Links will be cloned here by JS -->
+                </nav>
+            </div>
+
+            <section id="intro" class="mb-12">
+                <h2 class="text-3xl font-bold mb-4 text-blue-500">Введение: Фундаментальная Роль Заголовков HTTP</h2>
+                <div class="space-y-4 bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <p>Заголовки HTTP — это поля в сообщениях протокола HTTP (запросах и ответах), которые передают дополнительный контекст и метаданные. Они не являются частью тела сообщения, но играют ключевую роль в обмене данными.</p>
+                    <p>Представленные в виде пар <code class="bg-gray-200 dark:bg-gray-700 rounded px-1 text-sm font-mono">ключ: значение</code>, они описывают взаимодействующие стороны, устанавливают правила передачи и управляют операциями, такими как кэширование, аутентификация и состояние сессии.</p>
+                    <div class="bg-blue-100 dark:bg-blue-900/30 border-l-4 border-blue-500 text-blue-700 dark:text-blue-300 p-4 rounded-r-lg" role="alert">
+                        <p class="font-bold">Невидимый язык веба</p>
+                        <p>По сути, заголовки — это язык, на котором клиент и сервер "договариваются" о том, как обрабатывать, интерпретировать и управлять передаваемыми данными.</p>
+                    </div>
+                    <h3 class="text-xl font-semibold mt-4">Базовая Структура и Синтаксис</h3>
+                    <p>Каждый заголовок состоит из имени (нечувствительно к регистру), двоеточия и значения. Например: <code class="bg-gray-200 dark:bg-gray-700 rounded px-1 text-sm font-mono">Content-Type: application/json</code>.</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Важно: Наличие пробела между именем поля и двоеточием недопустимо. Сервер должен отклонить такой запрос с ошибкой 400 (Bad Request).</p>
+                </div>
+            </section>
+
+            <section id="classification" class="mb-12">
+                <h2 class="text-3xl font-bold mb-4 text-blue-500">Классификация Заголовков</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold mb-2">Общие Заголовки (General Headers)</h3>
+                        <p class="mb-3">Применяются и к запросам, и к ответам. Не относятся к данным в теле сообщения. Управляют соединением, кэшированием и т.д.</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><code class="font-mono text-sm">Cache-Control</code></li>
+                            <li><code class="font-mono text-sm">Connection</code></li>
+                            <li><code class="font-mono text-sm">Date</code></li>
+                            <li><code class="font-mono text-sm">Via</code></li>
+                        </ul>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold mb-2">Заголовки Запроса (Request Headers)</h3>
+                        <p class="mb-3">Отправляются клиентом. Содержат информацию о запрашиваемом ресурсе или о самом клиенте.</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><code class="font-mono text-sm">Accept</code></li>
+                            <li><code class="font-mono text-sm">User-Agent</code></li>
+                            <li><code class="font-mono text-sm">Authorization</code></li>
+                            <li><code class="font-mono text-sm">Host</code></li>
+                        </ul>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold mb-2">Заголовки Ответа (Response Headers)</h3>
+                        <p class="mb-3">Отправляются сервером. Содержат дополнительную информацию об ответе или о сервере.</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><code class="font-mono text-sm">Server</code></li>
+                            <li><code class="font-mono text-sm">Set-Cookie</code></li>
+                            <li><code class="font-mono text-sm">Content-Length</code></li>
+                            <li><code class="font-mono text-sm">Location</code></li>
+                        </ul>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold mb-2">Заголовки Представления (Representation Headers)</h3>
+                        <p class="mb-3">Ранее — "заголовки сущности". Предоставляют метаданные о ресурсе в теле сообщения.</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><code class="font-mono text-sm">Content-Type</code></li>
+                            <li><code class="font-mono text-sm">Content-Encoding</code></li>
+                            <li><code class="font-mono text-sm">Content-Language</code></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="request" class="mb-12">
+                <h2 class="text-3xl font-bold mb-4 text-blue-500">Ключевые Заголовки Запроса</h2>
+                <div class="overflow-x-auto bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Заголовок</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Назначение</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Пример</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">Accept</code></td>
+                                <td class="px-6 py-4">Указывает типы медиа, которые клиент может принять.</td>
+                                <td class="px-6 py-4"><code class="font-mono text-sm">Accept: application/json, text/html</code></td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">User-Agent</code></td>
+                                <td class="px-6 py-4">Идентифицирует клиентское приложение (браузер).</td>
+                                <td class="px-6 py-4"><code class="font-mono text-sm text-xs">User-Agent: Mozilla/5.0...</code></td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">Authorization</code></td>
+                                <td class="px-6 py-4">Передает учетные данные для доступа к защищенным ресурсам.</td>
+                                <td class="px-6 py-4"><code class="font-mono text-sm">Authorization: Bearer &lt;JWT_TOKEN&gt;</code></td>
+                            </tr>
+                             <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">Host</code></td>
+                                <td class="px-6 py-4">Указывает доменное имя сервера (обязателен в HTTP/1.1).</td>
+                                <td class="px-6 py-4"><code class="font-mono text-sm">Host: example.com</code></td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">Cookie</code></td>
+                                <td class="px-6 py-4">Отправляет ранее сохраненные файлы cookie на сервер.</td>
+                                <td class="px-6 py-4"><code class="font-mono text-sm">Cookie: sessionid=...; lang=en</code></td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">If-None-Match</code></td>
+                                <td class="px-6 py-4">Делает запрос условным, запрашивая ресурс только если он не соответствует ETag.</td>
+                                <td class="px-6 py-4"><code class="font-mono text-sm">If-None-Match: "abcdef123"</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="response" class="mb-12">
+                <h2 class="text-3xl font-bold mb-4 text-blue-500">Ключевые Заголовки Ответа</h2>
+                 <div class="overflow-x-auto bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Заголовок</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Назначение</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Пример</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">Content-Type</code></td>
+                                <td class="px-6 py-4">Указывает тип данных, которые сервер отправляет клиенту.</td>
+                                <td class="px-6 py-4"><code class="font-mono text-sm">Content-Type: application/json</code></td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">Cache-Control</code></td>
+                                <td class="px-6 py-4">Управляет поведением кэширования.</td>
+                                <td class="px-6 py-4"><code class="font-mono text-sm">Cache-Control: max-age=3600, public</code></td>
+                            </tr>
+                             <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">Set-Cookie</code></td>
+                                <td class="px-6 py-4">Инструктирует клиент сохранить файл cookie.</td>
+                                <td class="px-6 py-4"><code class="font-mono text-sm text-xs">Set-Cookie: sessionid=...; Expires=...</code></td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">Location</code></td>
+                                <td class="px-6 py-4">Инструктирует клиент перенаправиться на другой URL.</td>
+                                <td class="px-6 py-4"><code class="font-mono text-sm">Location: /NewPage.html</code></td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">Vary</code></td>
+                                <td class="px-6 py-4">Указывает заголовки запроса, влияющие на ответ кэша.</td>
+                                <td class="px-6 py-4"><code class="font-mono text-sm">Vary: Accept-Encoding, User-Agent</code></td>
+                            </tr>
+                             <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">Access-Control-Allow-Origin</code></td>
+                                <td class="px-6 py-4">Контролирует, каким источникам разрешен доступ к ресурсу (CORS).</td>
+                                <td class="px-6 py-4"><code class="font-mono text-sm">Access-Control-Allow-Origin: *</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="performance" class="mb-12">
+                <h2 class="text-3xl font-bold mb-4 text-blue-500">Оптимизация Производительности: Кэширование</h2>
+                <p class="mb-6">HTTP-кэширование позволяет повторно использовать ранее загруженные ресурсы, что ускоряет загрузку страниц и снижает нагрузку на сервер. Управляется в основном через заголовок <code class="bg-gray-200 dark:bg-gray-700 rounded px-1 text-sm font-mono">Cache-Control</code>.</p>
+                <div class="overflow-x-auto bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Директива Cache-Control</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Описание</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">max-age=&lt;seconds&gt;</code></td>
+                                <td class="px-6 py-4">Устанавливает время, в течение которого ресурс считается актуальным.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">no-cache</code></td>
+                                <td class="px-6 py-4">Требует повторной валидации ресурса с сервером перед использованием.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">no-store</code></td>
+                                <td class="px-6 py-4">Полностью запрещает кэширование (для конфиденциальных данных).</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">public</code></td>
+                                <td class="px-6 py-4">Разрешает кэширование любыми кэшами (браузер, CDN).</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">private</code></td>
+                                <td class="px-6 py-4">Разрешает кэширование только в приватном кэше (браузер пользователя).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                 <div class="mt-6 bg-yellow-100 dark:bg-yellow-900/30 border-l-4 border-yellow-500 text-yellow-700 dark:text-yellow-300 p-4 rounded-r-lg" role="alert">
+                    <p class="font-bold">Валидация кэша</p>
+                    <p>Заголовки <code class="font-mono text-sm">ETag</code> (уникальный идентификатор версии ресурса) и <code class="font-mono text-sm">Last-Modified</code> (дата последнего изменения) используются в условных запросах (<code class="font-mono text-sm">If-None-Match</code>, <code class="font-mono text-sm">If-Modified-Since</code>) для проверки, изменился ли ресурс. Если нет, сервер отвечает <code class="font-mono text-sm">304 Not Modified</code>.</p>
+                </div>
+            </section>
+
+            <section id="security" class="mb-12">
+                <h2 class="text-3xl font-bold mb-4 text-blue-500">Повышение Безопасности</h2>
+                 <p class="mb-6">Заголовки безопасности — это инструкции браузеру о том, как безопасно обрабатывать контент. Они помогают смягчить угрозы, такие как XSS, кликджекинг и другие.</p>
+                <div class="overflow-x-auto bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Заголовок</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Защита от</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">Content-Security-Policy (CSP)</code></td>
+                                <td class="px-6 py-4">XSS, инъекционные атаки, кликджекинг. Указывает доверенные источники контента.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">Strict-Transport-Security (HSTS)</code></td>
+                                <td class="px-6 py-4">MITM-атаки, понижение протокола. Принудительно использует HTTPS.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">X-Frame-Options</code></td>
+                                <td class="px-6 py-4">Кликджекинг. Запрещает отображение страницы во &lt;iframe&gt;.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">Referrer-Policy</code></td>
+                                <td class="px-6 py-4">Утечка конфиденциальной информации. Контролирует отправку заголовка Referer.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><code class="font-mono text-sm">X-Content-Type-Options</code></td>
+                                <td class="px-6 py-4">Атаки через MIME sniffing. Запрещает браузеру "угадывать" тип контента.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="evolution" class="mb-12">
+                <h2 class="text-3xl font-bold mb-4 text-blue-500">Эволюция Заголовков: от HTTP/1.0 до HTTP/3</h2>
+                <div class="relative border-l border-gray-300 dark:border-gray-700 pl-6 space-y-12">
+                    <!-- HTTP/1.0 -->
+                    <div class="relative">
+                        <div class="absolute -left-[34px] top-1/2 -translate-y-1/2 w-4 h-4 bg-blue-500 rounded-full border-2 border-white dark:border-gray-900"></div>
+                        <h3 class="text-xl font-semibold text-blue-400">HTTP/1.0</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Оригинальная версия. Одно TCP-соединение на один запрос-ответ, что приводило к низкой производительности.</p>
+                    </div>
+                    <!-- HTTP/1.1 -->
+                    <div class="relative">
+                        <div class="absolute -left-[34px] top-1/2 -translate-y-1/2 w-4 h-4 bg-blue-500 rounded-full border-2 border-white dark:border-gray-900"></div>
+                        <h3 class="text-xl font-semibold text-blue-400">HTTP/1.1</h3>
+                        <p class="mb-2">Значительные улучшения:</p>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>Постоянные соединения:</strong> несколько запросов через одно TCP-соединение.</li>
+                            <li><strong>Обязательный заголовок <code class="font-mono text-xs">Host</code>:</strong> поддержка виртуального хостинга.</li>
+                            <li><strong>Расширенное кэширование:</strong> <code class="font-mono text-xs">Cache-Control</code>, <code class="font-mono text-xs">ETag</code>.</li>
+                            <li><strong>Chunked Transfer Encoding:</strong> передача данных частями.</li>
+                        </ul>
+                    </div>
+                    <!-- HTTP/2 -->
+                    <div class="relative">
+                        <div class="absolute -left-[34px] top-1/2 -translate-y-1/2 w-4 h-4 bg-blue-500 rounded-full border-2 border-white dark:border-gray-900"></div>
+                        <h3 class="text-xl font-semibold text-blue-400">HTTP/2</h3>
+                        <p class="mb-2">Фокус на производительности. Бинарный протокол.</p>
+                         <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>Мультиплексирование:</strong> устранение проблемы "блокировки начала очереди" (Head-of-Line Blocking).</li>
+                            <li><strong>Сжатие заголовков (HPACK):</strong> значительно уменьшает размер передаваемых заголовков с помощью статических и динамических таблиц.</li>
+                             <li><strong>Приоритизация запросов и Server Push.</strong></li>
+                        </ul>
+                    </div>
+                    <!-- HTTP/3 -->
+                    <div class="relative">
+                        <div class="absolute -left-[34px] top-1/2 -translate-y-1/2 w-4 h-4 bg-blue-500 rounded-full border-2 border-white dark:border-gray-900"></div>
+                        <h3 class="text-xl font-semibold text-blue-400">HTTP/3</h3>
+                        <p class="mb-2">Следующий шаг эволюции, работающий поверх протокола QUIC (на базе UDP).</p>
+                         <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>Устранение TCP Head-of-Line Blocking:</strong> потеря пакета влияет только на один поток.</li>
+                            <li><strong>QPACK:</strong> адаптированный под QUIC алгоритм сжатия заголовков.</li>
+                            <li><strong>Ускоренное установление соединения (0-RTT).</strong></li>
+                            <li><strong>Плавная миграция соединений</strong> (например, при переключении Wi-Fi -> LTE).</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button id="to-top-button" title="Наверх"
+        class="hidden fixed z-50 bottom-8 right-8 bg-blue-600 w-12 h-12 rounded-full drop-shadow-lg flex justify-center items-center text-white text-4xl hover:bg-blue-700 hover:drop-shadow-2xl animate-bounce">
+        &uarr;
+    </button>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Back to Top Button Logic ---
+            const toTopButton = document.getElementById('to-top-button');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 200) {
+                    toTopButton.classList.remove('hidden');
+                } else {
+                    toTopButton.classList.add('hidden');
+                }
+            });
+            toTopButton.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+
+            // --- Mobile Menu Logic ---
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const closeMobileMenuButton = document.getElementById('close-mobile-menu');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileNavLinksContainer = document.getElementById('mobile-nav-links');
+            const sidebarNav = document.getElementById('sidebar-nav');
+
+            // Clone desktop nav links to mobile menu
+            mobileNavLinksContainer.innerHTML = sidebarNav.innerHTML;
+
+            const openMenu = () => mobileMenu.classList.remove('hidden');
+            const closeMenu = () => mobileMenu.classList.add('hidden');
+
+            mobileMenuButton.addEventListener('click', openMenu);
+            closeMobileMenuButton.addEventListener('click', closeMenu);
+
+            // Close menu when a link is clicked
+            mobileNavLinksContainer.addEventListener('click', (e) => {
+                if (e.target.closest('a')) {
+                    closeMenu();
+                }
+            });
+
+            // --- Active Nav Link Highlighting via Intersection Observer ---
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileNavLinks = mobileNavLinksContainer.querySelectorAll('a');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.4
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+
+                        // Update desktop nav
+                        navLinks.forEach(link => {
+                            link.classList.remove('active-nav');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('active-nav');
+                            }
+                        });
+
+                        // Update mobile nav
+                        mobileNavLinks.forEach(link => {
+                            link.classList.remove('active-nav');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('active-nav');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+
+    <a href="./index.html" class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 rounded-full bg-blue-600 text-white px-4 py-2 shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" aria-label="Домой">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M4 10v10a1 1 0 001 1h4a1 1 0 001-1v-6h4v6a1 1 0 001 1h4a1 1 0 001-1V10" />
+        </svg>
+        <span class="hidden sm:inline">Домой</span>
+    </a>
+</body>
+</html>
