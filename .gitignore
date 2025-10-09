@@ -1,0 +1,82 @@
+# ============================================
+# Python / PyCharm / Web Project .gitignore
+# ============================================
+
+# --- PyCharm ---
+.idea/
+*.iml
+# Файлы настроек среды, кеши, индексы и прочее.
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Виртуальные окружения
+venv/
+env/
+.venv/
+ENV/
+
+# Файлы логов и временные данные
+*.log
+*.pot
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.tmp
+*.bak
+*.swp
+*.swo
+*.orig
+*.save
+*.DS_Store
+
+# Компиляция C-расширений
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# --- Кеши и прочие временные файлы ---
+.cache/
+.coverage
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+.pyre/
+.pytype/
+
+# --- Веб-ресурсы ---
+# Если ты хранишь скомпилированные фронтенд-ресурсы отдельно
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+pnpm-lock.yaml
+
+# Сборки и временные артефакты фронтенда
+dist/
+build/
+*.map
+
+# --- Конфиденциальные файлы ---
+*.env
+.env.*
+!example.env
+
+# --- OS Specific ---
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
