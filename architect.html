@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Архитектурные паттерны: Интерактивный конспект</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .pattern-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .pattern-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        .table-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .nav-link {
+            transition: color 0.3s;
+        }
+        .nav-link:hover {
+            color: #3b82f6;
+        }
+        .fade-in {
+            animation: fadeIn 1s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 220px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px 0;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -110px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Header and Navigation -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-gray-900">Архитектурные Паттерны</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#intro" class="nav-link text-gray-600">Введение</a>
+                <a href="#patterns" class="nav-link text-gray-600">Паттерны</a>
+                <a href="#comparison" class="nav-link text-gray-600">Сравнение</a>
+                <a href="#evolution" class="nav-link text-gray-600">Эволюция</a>
+                <a href="#trends" class="nav-link text-gray-600">Тренды</a>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden bg-white py-2">
+            <a href="#intro" class="block px-6 py-2 text-gray-600">Введение</a>
+            <a href="#patterns" class="block px-6 py-2 text-gray-600">Паттерны</a>
+            <a href="#comparison" class="block px-6 py-2 text-gray-600">Сравнение</a>
+            <a href="#evolution" class="block px-6 py-2 text-gray-600">Эволюция</a>
+            <a href="#trends" class="block px-6 py-2 text-gray-600">Тренды</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <!-- Introduction Section -->
+        <section id="intro" class="text-center mb-20 fade-in">
+            <h2 class="text-4xl font-bold mb-4">Основы Архитектурных Паттернов</h2>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600">
+                Архитектурный паттерн — это проверенное, повторяемое решение для часто возникающих проблем проектирования. Он, подобно чертежу здания, определяет высокоуровневую структуру и организацию программного проекта, направляя создание надежных и легко поддерживаемых систем.
+            </p>
+        </section>
+
+        <!-- Patterns Section -->
+        <section id="patterns" class="mb-20">
+            <h2 class="text-3xl font-bold text-center mb-12">Ключевые Архитектурные Паттерны</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+                <!-- Monolithic Card -->
+                <div class="pattern-card bg-white p-8 rounded-xl shadow-lg fade-in" style="animation-delay: 0.2s;">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-cube text-4xl text-blue-500 mr-4"></i>
+                        <h3 class="text-2xl font-bold">Монолитная</h3>
+                    </div>
+                    <p class="text-gray-600 mb-6">Все компоненты объединены в единое, неделимое целое. Традиционный и простой подход для старта.</p>
+                    <div class="space-y-4">
+                        <div class="flex items-start"><i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i><span><strong>Плюсы:</strong> Простота разработки и развертывания, высокая производительность.</span></div>
+                        <div class="flex items-start"><i class="fas fa-times-circle text-red-500 mt-1 mr-3"></i><span><strong>Минусы:</strong> Сложность масштабирования, низкая надежность, технологическая инерция.</span></div>
+                        <div class="flex items-start"><i class="fas fa-bullseye text-gray-700 mt-1 mr-3"></i><span><strong>Сценарии:</strong> Небольшие проекты, стартапы, MVP.</span></div>
+                    </div>
+                </div>
+
+                <!-- Microservices Card -->
+                <div class="pattern-card bg-white p-8 rounded-xl shadow-lg fade-in" style="animation-delay: 0.4s;">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-cubes text-4xl text-purple-500 mr-4"></i>
+                        <h3 class="text-2xl font-bold">Микросервисная</h3>
+                    </div>
+                    <p class="text-gray-600 mb-6">Приложение разделено на коллекцию небольших, независимых и слабосвязанных сервисов.</p>
+                    <div class="space-y-4">
+                        <div class="flex items-start"><i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i><span><strong>Плюсы:</strong> Высокая масштабируемость и отказоустойчивость, технологическая гибкость.</span></div>
+                        <div class="flex items-start"><i class="fas fa-times-circle text-red-500 mt-1 mr-3"></i><span><strong>Минусы:</strong> Повышенная сложность управления, сетевые задержки, сложность отладки.</span></div>
+                        <div class="flex items-start"><i class="fas fa-bullseye text-gray-700 mt-1 mr-3"></i><span><strong>Сценарии:</strong> Крупные и сложные системы, e-commerce, стриминговые платформы.</span></div>
+                    </div>
+                </div>
+
+                <!-- SOA Card -->
+                <div class="pattern-card bg-white p-8 rounded-xl shadow-lg fade-in" style="animation-delay: 0.6s;">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-sitemap text-4xl text-teal-500 mr-4"></i>
+                        <h3 class="text-2xl font-bold">Сервис-ориентированная (SOA)</h3>
+                    </div>
+                    <p class="text-gray-600 mb-6">Создание системы из отдельных, слабосвязанных и переиспользуемых сервисов, часто через Enterprise Service Bus (ESB).</p>
+                    <div class="space-y-4">
+                        <div class="flex items-start"><i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i><span><strong>Плюсы:</strong> Переиспользование сервисов, гибкость, легкая интеграция.</span></div>
+                        <div class="flex items-start"><i class="fas fa-times-circle text-red-500 mt-1 mr-3"></i><span><strong>Минусы:</strong> Сложное управление, ESB как единая точка отказа, высокая стоимость.</span></div>
+                        <div class="flex items-start"><i class="fas fa-bullseye text-gray-700 mt-1 mr-3"></i><span><strong>Сценарии:</strong> Интеграция корпоративных приложений (EAI), управление бизнес-процессами (BPM).</span></div>
+                    </div>
+                </div>
+
+                <!-- Serverless Card -->
+                <div class="pattern-card bg-white p-8 rounded-xl shadow-lg fade-in" style="animation-delay: 0.8s;">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-cloud text-4xl text-orange-500 mr-4"></i>
+                        <h3 class="text-2xl font-bold">Бессерверная (Serverless)</h3>
+                    </div>
+                    <p class="text-gray-600 mb-6">Код выполняется в виде функций (FaaS) по требованию, управление инфраструктурой абстрагировано.</p>
+                    <div class="space-y-4">
+                        <div class="flex items-start"><i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i><span><strong>Плюсы:</strong> Экономичность (оплата по факту), автоматическое масштабирование, нет управления серверами.</span></div>
+                        <div class="flex items-start"><i class="fas fa-times-circle text-red-500 mt-1 mr-3"></i><span><strong>Минусы:</strong> "Холодный старт", привязка к провайдеру, ограничения на время выполнения.</span></div>
+                        <div class="flex items-start"><i class="fas fa-bullseye text-gray-700 mt-1 mr-3"></i><span><strong>Сценарии:</strong> Фоновые задачи, чат-боты, IoT, API-бэкенды.</span></div>
+                    </div>
+                </div>
+
+                <!-- Event-Driven Card -->
+                <div class="pattern-card bg-white p-8 rounded-xl shadow-lg fade-in" style="animation-delay: 1.0s;">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-bolt text-4xl text-yellow-500 mr-4"></i>
+                        <h3 class="text-2xl font-bold">Управляемая событиями (EDA)</h3>
+                    </div>
+                    <p class="text-gray-600 mb-6">Система реагирует на события в реальном времени, компоненты взаимодействуют асинхронно через брокеры сообщений.</p>
+                     <div class="space-y-4">
+                        <div class="flex items-start"><i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i><span><strong>Плюсы:</strong> Высокая реактивность и масштабируемость, слабая связанность, отказоустойчивость.</span></div>
+                        <div class="flex items-start"><i class="fas fa-times-circle text-red-500 mt-1 mr-3"></i><span><strong>Минусы:</strong> Сложность отладки и тестирования, обеспечение порядка событий, конечная согласованность.</span></div>
+                        <div class="flex items-start"><i class="fas fa-bullseye text-gray-700 mt-1 mr-3"></i><span><strong>Сценарии:</strong> Системы реального времени, финансовые платформы, IoT, интеграция систем.</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparison Table Section -->
+        <section id="comparison" class="mb-20">
+            <h2 class="text-3xl font-bold text-center mb-12">Сравнительная Характеристика</h2>
+            <div class="overflow-x-auto bg-white rounded-lg shadow-lg">
+                <table class="w-full text-sm text-left text-gray-500">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-100 table-header">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 rounded-tl-lg">Характеристика</th>
+                            <th scope="col" class="px-6 py-3">Монолит</th>
+                            <th scope="col" class="px-6 py-3">Микросервисы</th>
+                            <th scope="col" class="px-6 py-3">SOA</th>
+                            <th scope="col" class="px-6 py-3">Serverless</th>
+                            <th scope="col" class="px-6 py-3 rounded-tr-lg">EDA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="bg-white border-b">
+                            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">Масштабируемость</th>
+                            <td class="px-6 py-4"><span class="bg-red-100 text-red-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Низкая</span></td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокая</span></td>
+                            <td class="px-6 py-4"><span class="bg-yellow-100 text-yellow-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Умеренная</span></td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокая</span></td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокая</span></td>
+                        </tr>
+                        <tr class="bg-gray-50 border-b">
+                            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">Отказоустойчивость</th>
+                            <td class="px-6 py-4"><span class="bg-red-100 text-red-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Низкая</span></td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокая</span></td>
+                            <td class="px-6 py-4"><span class="bg-yellow-100 text-yellow-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Умеренная</span></td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокая</span></td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокая</span></td>
+                        </tr>
+                        <tr class="bg-white border-b">
+                            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">Сложность разработки</th>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Низкая*</span></td>
+                            <td class="px-6 py-4"><span class="bg-red-100 text-red-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокая</span></td>
+                            <td class="px-6 py-4"><span class="bg-yellow-100 text-yellow-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Умеренная</span></td>
+                            <td class="px-6 py-4"><span class="bg-yellow-100 text-yellow-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Умеренная</span></td>
+                            <td class="px-6 py-4"><span class="bg-red-100 text-red-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокая</span></td>
+                        </tr>
+                        <tr class="bg-gray-50 border-b">
+                            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">Гибкость и модульность</th>
+                            <td class="px-6 py-4"><span class="bg-red-100 text-red-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Низкая</span></td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокая</span></td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокая</span></td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокая</span></td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокая</span></td>
+                        </tr>
+                         <tr class="bg-white">
+                            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap rounded-bl-lg">Затраты на инфраструктуру</th>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Низкие*</span></td>
+                            <td class="px-6 py-4"><span class="bg-red-100 text-red-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокие</span></td>
+                            <td class="px-6 py-4"><span class="bg-red-100 text-red-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Высокие</span></td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Низкие</span></td>
+                            <td class="px-6 py-4 rounded-br-lg"><span class="bg-yellow-100 text-yellow-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Умеренные</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+                 <p class="text-xs text-gray-500 p-4">* Для малых проектов. Сложность и затраты растут экспоненциально с ростом проекта.</p>
+            </div>
+        </section>
+
+        <!-- Evolution Section -->
+        <section id="evolution" class="mb-20">
+            <h2 class="text-3xl font-bold text-center mb-12">Эволюция: от Монолитов к Распределенным Системам</h2>
+            <div class="relative border-l-4 border-blue-500 ml-4 md:ml-0 md:pl-4">
+                <!-- Timeline Item: Monolith -->
+                <div class="mb-10 ml-8 fade-in">
+                    <div class="absolute w-8 h-8 bg-blue-500 rounded-full -left-4 border-4 border-white flex items-center justify-center">
+                        <i class="fas fa-landmark text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900">До 1970-х: Мейнфреймы и Монолиты</h3>
+                    <p class="text-gray-600">Доминирование централизованных монолитных систем. Простота для малых приложений, но громоздкость при росте.</p>
+                </div>
+                <!-- Timeline Item: SOA -->
+                <div class="mb-10 ml-8 fade-in">
+                    <div class="absolute w-8 h-8 bg-blue-500 rounded-full -left-4 border-4 border-white flex items-center justify-center">
+                        <i class="fas fa-network-wired text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900">1990-е: Сервис-Ориентированная Архитектура (SOA)</h3>
+                    <p class="text-gray-600">Шаг к модульности. Приложения проектируются как слабосвязанные, переиспользуемые сервисы, но часто с общими ресурсами и централизованной шиной (ESB).</p>
+                </div>
+                <!-- Timeline Item: Microservices -->
+                <div class="mb-10 ml-8 fade-in">
+                    <div class="absolute w-8 h-8 bg-blue-500 rounded-full -left-4 border-4 border-white flex items-center justify-center">
+                        <i class="fas fa-boxes-stacked text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900">2010-е: Расцвет Микросервисов</h3>
+                    <p class="text-gray-600">Дальнейшая декомпозиция. Сервисы становятся еще меньше, каждый со своей базой данных, что позволяет независимую разработку и развертывание.</p>
+                </div>
+                <!-- Timeline Item: Serverless & EDA -->
+                <div class="ml-8 fade-in">
+                    <div class="absolute w-8 h-8 bg-blue-500 rounded-full -left-4 border-4 border-white flex items-center justify-center">
+                        <i class="fas fa-infinity text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900">Сегодня: Событийные Системы и Serverless</h3>
+                    <p class="text-gray-600">Максимальная абстракция инфраструктуры. Фокус на асинхронном взаимодействии (EDA) и выполнении кода как функций (Serverless) для высочайшей гибкости и масштабируемости.</p>
+                </div>
+            </div>
+            <div class="mt-8 p-6 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg">
+                <p class="text-blue-800"><i class="fas fa-info-circle mr-2"></i><strong>Ключевой парадокс:</strong> Каждый новый паттерн решает проблемы предыдущего, но часто ценой переноса сложности с внутренней структуры приложения на его внешнее взаимодействие и эксплуатацию.</p>
+            </div>
+        </section>
+
+        <!-- Trends Section -->
+        <section id="trends">
+            <h2 class="text-3xl font-bold text-center mb-12">Современные Тренды и Будущее</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h4 class="font-semibold text-lg mb-2"><i class="fas fa-brain text-blue-500 mr-2"></i>AI и ML</h4>
+                    <p class="text-gray-600">Интеграция ИИ для создания "умных", персонализированных и автоматизированных приложений.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h4 class="font-semibold text-lg mb-2"><i class="fas fa-shield-halved text-green-500 mr-2"></i>Кибербезопасность</h4>
+                    <p class="text-gray-600">Повышенный фокус на безопасности на всех этапах проектирования и разработки.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h4 class="font-semibold text-lg mb-2"><i class="fas fa-cogs text-purple-500 mr-2"></i>DevOps и Автоматизация</h4>
+                    <p class="text-gray-600">Автоматизация CI/CD для ускорения циклов разработки и повышения надежности.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h4 class="font-semibold text-lg mb-2"><i class="fas fa-laptop-code text-orange-500 mr-2"></i>Low-code/No-code</h4>
+                    <p class="text-gray-600">Платформы для быстрой разработки приложений с минимальным кодированием.</p>
+                </div>
+                 <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h4 class="font-semibold text-lg mb-2"><i class="fas fa-robot text-teal-500 mr-2"></i>Автономные системы</h4>
+                    <p class="text-gray-600">Рост систем, способных учиться, адаптироваться и сотрудничать без участия человека.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h4 class="font-semibold text-lg mb-2"><i class="fas fa-hybrid text-yellow-500 mr-2"></i>Гибридные архитектуры</h4>
+                    <p class="text-gray-600">Комбинирование сильных сторон нескольких паттернов для достижения оптимального баланса под конкретные бизнес-задачи.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-20">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <p>&copy; 2025 Интерактивный конспект по Архитектурным Паттернам. Создано на основе предоставленного документа.</p>
+        </div>
+    </footer>
+
+    <script>
+        // JavaScript for mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when a link is clicked
+        const mobileLinks = mobileMenu.getElementsByTagName('a');
+        for (let i = 0; i < mobileLinks.length; i++) {
+            mobileLinks[i].addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        }
+    </script>
+</body>
+</html>
