@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный конспект по SOLID</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-active {
+            border-bottom-color: #4f46e5;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            border-bottom-color: transparent;
+            color: #6b7280;
+        }
+        /* Simple syntax highlighting */
+        .code-keyword { color: #c678dd; }
+        .code-class { color: #e5c07b; }
+        .code-function { color: #61afef; }
+        .code-string { color: #98c379; }
+        .code-comment { color: #5c6370; font-style: italic; }
+        .code-self { color: #e06c75; }
+        .code-decorator { color: #d19a66; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900">Принципы SOLID</h1>
+            <p class="text-lg text-gray-600 mt-2">Интерактивный конспект для изучения и закрепления материала</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex justify-center border-b border-gray-200 mb-8">
+            <button data-tab="s" class="tab-button text-lg py-4 px-6 border-b-2 transition-colors duration-300">S</button>
+            <button data-tab="o" class="tab-button text-lg py-4 px-6 border-b-2 transition-colors duration-300">O</button>
+            <button data-tab="l" class="tab-button text-lg py-4 px-6 border-b-2 transition-colors duration-300">L</button>
+            <button data-tab="i" class="tab-button text-lg py-4 px-6 border-b-2 transition-colors duration-300">I</button>
+            <button data-tab="d" class="tab-button text-lg py-4 px-6 border-b-2 transition-colors duration-300">D</button>
+        </nav>
+
+        <main id="content-container">
+            <!-- S: Single Responsibility Principle -->
+            <div id="s" class="tab-content">
+                <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                    <h2 class="text-2xl font-bold text-indigo-700">S: Принцип единственной ответственности</h2>
+                    <p class="text-md text-gray-700 mt-2 font-semibold">"У класса должна быть только одна причина для изменения."</p>
+                    <p class="text-gray-600 mt-2">Класс должен выполнять одну, чётко определённую функцию. Это делает систему более сфокусированной, модульной и лёгкой для поддержки.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Antipattern -->
+                    <div class="bg-red-50 border border-red-200 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold text-red-800">Антипаттерн: "Объект-бог" (God Object)</h3>
+                        <p class="text-red-700 mt-1">Класс берёт на себя слишком много несвязанных обязанностей. Изменения в одной функции могут сломать другую.</p>
+                        <pre class="bg-gray-800 text-white p-4 rounded-md mt-4 overflow-x-auto"><code class="language-python"><span class="code-comment"># Antipattern: A class with multiple responsibilities.</span>
+<span class="code-keyword">class</span> <span class="code-class">User</span>:
+    <span class="code-keyword">def</span> <span class="code-function">__init__</span>(<span class="code-self">self</span>, username, email):
+        <span class="code-self">self</span>.username = username
+        <span class="code-self">self</span>.email = email
+
+    <span class="code-keyword">def</span> <span class="code-function">save</span>(<span class="code-self">self</span>):
+        <span class="code-comment"># Responsibility 1: Database logic</span>
+        <span class="code-keyword">print</span>(f<span class="code-string">"User {self.username} saved to DB."</span>)
+
+    <span class="code-keyword">def</span> <span class="code-function">send_email</span>(<span class="code-self">self</span>, message):
+        <span class="code-comment"># Responsibility 2: Email logic</span>
+        <span class="code-keyword">print</span>(f<span class="code-string">"Email sent to {self.email}: {message}"</span>)
+</code></pre>
+                    </div>
+                    <!-- Pattern -->
+                    <div class="bg-green-50 border border-green-200 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold text-green-800">Паттерн: Декомпозиция ответственности</h3>
+                        <p class="text-green-700 mt-1">Разделяем "объект-бог" на несколько специализированных классов. Каждый класс имеет только одну причину для изменения.</p>
+                        <pre class="bg-gray-800 text-white p-4 rounded-md mt-4 overflow-x-auto"><code class="language-python"><span class="code-comment"># Pattern: Each class has a single responsibility.</span>
+<span class="code-keyword">class</span> <span class="code-class">User</span>:
+    <span class="code-comment"># Only holds user data.</span>
+    <span class="code-keyword">def</span> <span class="code-function">__init__</span>(<span class="code-self">self</span>, username, email):
+        <span class="code-self">self</span>.username = username
+        <span class="code-self">self</span>.email = email
+
+<span class="code-keyword">class</span> <span class="code-class">UserRepository</span>:
+    <span class="code-comment"># Only handles database operations.</span>
+    <span class="code-keyword">def</span> <span class="code-function">save</span>(<span class="code-self">self</span>, user):
+        <span class="code-keyword">print</span>(f<span class="code-string">"User {user.username} saved to DB."</span>)
+
+<span class="code-keyword">class</span> <span class="code-class">EmailService</span>:
+    <span class="code-comment"># Only handles sending emails.</span>
+    <span class="code-keyword">def</span> <span class="code-function">send_email</span>(<span class="code-self">self</span>, user, message):
+        <span class="code-keyword">print</span>(f<span class="code-string">"Email sent to {user.email}: {message}"</span>)
+</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- O: Open-Closed Principle -->
+            <div id="o" class="tab-content" style="display: none;">
+                <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                    <h2 class="text-2xl font-bold text-indigo-700">O: Принцип открытости/закрытости</h2>
+                    <p class="text-md text-gray-700 mt-2 font-semibold">"Программные сущности должны быть открыты для расширения, но закрыты для модификации."</p>
+                    <p class="text-gray-600 mt-2">Добавляйте новую функциональность, не изменяя существующий, уже протестированный код. Это достигается за счёт абстракций.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Antipattern -->
+                    <div class="bg-red-50 border border-red-200 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold text-red-800">Антипаттерн: Условные конструкции</h3>
+                        <p class="text-red-700 mt-1">Код использует `if/elif` для выбора поведения в зависимости от типа объекта. Добавление нового типа требует изменения этой функции.</p>
+                        <pre class="bg-gray-800 text-white p-4 rounded-md mt-4 overflow-x-auto"><code class="language-python"><span class="code-comment"># Antipattern: Modifying existing code for new types.</span>
+<span class="code-keyword">class</span> <span class="code-class">Rectangle</span>:
+    <span class="code-comment"># ... implementation</span>
+<span class="code-keyword">class</span> <span class="code-class">Circle</span>:
+    <span class="code-comment"># ... implementation</span>
+
+<span class="code-keyword">def</span> <span class="code-function">calculate_total_area</span>(shapes):
+    total_area = 0
+    <span class="code-keyword">for</span> shape <span class="code-keyword">in</span> shapes:
+        <span class="code-keyword">if</span> isinstance(shape, Rectangle):
+            <span class="code-comment"># logic for rectangle</span>
+        <span class="code-keyword">elif</span> isinstance(shape, Circle):
+            <span class="code-comment"># logic for circle
+        # To add a Triangle, we must modify this function!</span>
+    <span class="code-keyword">return</span> total_area
+</code></pre>
+                    </div>
+                    <!-- Pattern -->
+                    <div class="bg-green-50 border border-green-200 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold text-green-800">Паттерн: Полиморфизм и абстракции</h3>
+                        <p class="text-green-700 mt-1">Создаётся абстракция (базовый класс `Shape`), а конкретные классы её реализуют. Код работает с абстракцией, и его не нужно менять.</p>
+                        <pre class="bg-gray-800 text-white p-4 rounded-md mt-4 overflow-x-auto"><code class="language-python"><span class="code-comment"># Pattern: Open for extension, closed for modification.</span>
+<span class="code-keyword">from</span> abc <span class="code-keyword">import</span> ABC, abstractmethod
+
+<span class="code-keyword">class</span> <span class="code-class">Shape</span>(ABC):
+    <span class="code-decorator">@abstractmethod</span>
+    <span class="code-keyword">def</span> <span class="code-function">area</span>(<span class="code-self">self</span>): <span class="code-keyword">pass</span>
+
+<span class="code-keyword">class</span> <span class="code-class">Rectangle</span>(Shape):
+    <span class="code-keyword">def</span> <span class="code-function">area</span>(<span class="code-self">self</span>): <span class="code-comment">#...</span>
+
+<span class="code-keyword">class</span> <span class="code-class">Circle</span>(Shape):
+    <span class="code-keyword">def</span> <span class="code-function">area</span>(<span class="code-self">self</span>): <span class="code-comment">#...</span>
+
+<span class="code-comment"># This function doesn't need to change for new shapes.</span>
+<span class="code-keyword">def</span> <span class="code-function">calculate_total_area</span>(shapes):
+    <span class="code-keyword">return</span> sum(shape.area() <span class="code-keyword">for</span> shape <span class="code-keyword">in</span> shapes)
+</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- L: Liskov Substitution Principle -->
+            <div id="l" class="tab-content" style="display: none;">
+                <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                    <h2 class="text-2xl font-bold text-indigo-700">L: Принцип подстановки Барбары Лисков</h2>
+                    <p class="text-md text-gray-700 mt-2 font-semibold">"Объекты подкласса должны быть взаимозаменяемы с объектами своего родительского класса без нарушения корректности работы программы."</p>
+                    <p class="text-gray-600 mt-2">Наследование должно моделировать отношение "является" (is-a) не только по структуре, но и по поведению.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Antipattern -->
+                    <div class="bg-red-50 border border-red-200 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold text-red-800">Антипаттерн: Нарушение контракта</h3>
+                        <p class="text-red-700 mt-1">Классический пример: `Квадрат` наследуется от `Прямоугольника`. Это нарушает ожидания клиента, т.к. изменение ширины квадрата меняет и высоту.</p>
+                        <pre class="bg-gray-800 text-white p-4 rounded-md mt-4 overflow-x-auto"><code class="language-python"><span class="code-comment"># Antipattern: Subtype changes parent's behavior.</span>
+<span class="code-keyword">class</span> <span class="code-class">Rectangle</span>:
+    <span class="code-keyword">def</span> <span class="code-function">set_width</span>(<span class="code-self">self</span>, width): <span class="code-self">self</span>.width = width
+    <span class="code-keyword">def</span> <span class="code-function">set_height</span>(<span class="code-self">self</span>, height): <span class="code-self">self</span>.height = height
+
+<span class="code-keyword">class</span> <span class="code-class">Square</span>(Rectangle):
+    <span class="code-keyword">def</span> <span class="code-function">set_width</span>(<span class="code-self">self</span>, width):
+        <span class="code-self">self</span>.width = <span class="code-self">self</span>.height = width
+    <span class="code-keyword">def</span> <span class="code-function">set_height</span>(<span class="code-self">self</span>, height):
+        <span class="code-self">self</span>.width = <span class="code-self">self</span>.height = height
+
+<span class="code-keyword">def</span> <span class="code-function">test_area</span>(rect: Rectangle):
+    rect.set_width(5)
+    rect.set_height(10)
+    <span class="code-comment"># For a Square, this will be 100, not 50!</span>
+    <span class="code-keyword">assert</span> rect.width * rect.height == 50
+</code></pre>
+                    </div>
+                    <!-- Pattern -->
+                    <div class="bg-green-50 border border-green-200 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold text-green-800">Паттерн: Корректная иерархия</h3>
+                        <p class="text-green-700 mt-1">Разрушаем некорректную иерархию. `Квадрат` и `Прямоугольник` могут наследоваться от общей абстракции `Фигура`, но не друг от друга.</p>
+                        <pre class="bg-gray-800 text-white p-4 rounded-md mt-4 overflow-x-auto"><code class="language-python"><span class="code-comment"># Pattern: Correct hierarchy based on behavior.</span>
+<span class="code-keyword">class</span> <span class="code-class">Shape</span>(ABC):
+    <span class="code-decorator">@abstractmethod</span>
+    <span class="code-keyword">def</span> <span class="code-function">area</span>(<span class="code-self">self</span>): <span class="code-keyword">pass</span>
+
+<span class="code-keyword">class</span> <span class="code-class">Rectangle</span>(Shape):
+    <span class="code-keyword">def</span> <span class="code-function">__init__</span>(<span class="code-self">self</span>, width, height): <span class="code-comment">#...</span>
+    <span class="code-keyword">def</span> <span class="code-function">area</span>(<span class="code-self">self</span>):
+        <span class="code-keyword">return</span> <span class="code-self">self</span>.width * <span class="code-self">self</span>.height
+
+<span class="code-keyword">class</span> <span class="code-class">Square</span>(Shape):
+    <span class="code-keyword">def</span> <span class="code-function">__init__</span>(<span class="code-self">self</span>, side): <span class="code-comment">#...</span>
+    <span class="code-keyword">def</span> <span class="code-function">area</span>(<span class="code-self">self</span>):
+        <span class="code-keyword">return</span> <span class="code-self">self</span>.side ** 2
+</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- I: Interface Segregation Principle -->
+            <div id="i" class="tab-content" style="display: none;">
+                <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                    <h2 class="text-2xl font-bold text-indigo-700">I: Принцип разделения интерфейса</h2>
+                    <p class="text-md text-gray-700 mt-2 font-semibold">"Клиенты не должны быть вынуждены зависеть от методов, которые они не используют."</p>
+                    <p class="text-gray-600 mt-2">Лучше много маленьких, специализированных интерфейсов, чем один большой и универсальный. Это уменьшает зацепление.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Antipattern -->
+                    <div class="bg-red-50 border border-red-200 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold text-red-800">Антипаттерн: "Жирный" интерфейс</h3>
+                        <p class="text-red-700 mt-1">Один большой интерфейс заставляет классы реализовывать методы, которые им не нужны, что приводит к "заглушкам" или ошибкам.</p>
+                        <pre class="bg-gray-800 text-white p-4 rounded-md mt-4 overflow-x-auto"><code class="language-python"><span class="code-comment"># Antipattern: A "fat" interface.</span>
+<span class="code-keyword">class</span> <span class="code-class">OrderInterface</span>(ABC):
+    <span class="code-decorator">@abstractmethod</span>
+    <span class="code-keyword">def</span> <span class="code-function">place_order</span>(<span class="code-self">self</span>, items): <span class="code-keyword">pass</span>
+    <span class="code-decorator">@abstractmethod</span>
+    <span class="code-keyword">def</span> <span class="code-function">cancel_order</span>(<span class="code-self">self</span>, order_id): <span class="code-keyword">pass</span>
+    <span class="code-decorator">@abstractmethod</span>
+    <span class="code-keyword">def</span> <span class="code-function">process_return</span>(<span class="code-self">self</span>, order_id): <span class="code-keyword">pass</span>
+
+<span class="code-keyword">class</span> <span class="code-class">WebstoreOrderProcessor</span>(OrderInterface):
+    <span class="code-comment"># ... implements place_order and cancel_order ...</span>
+    <span class="code-keyword">def</span> <span class="code-function">process_return</span>(<span class="code-self">self</span>, order_id):
+        <span class="code-comment"># This class doesn't handle returns.</span>
+        <span class="code-keyword">raise</span> NotImplementedError
+</code></pre>
+                    </div>
+                    <!-- Pattern -->
+                    <div class="bg-green-50 border border-green-200 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold text-green-800">Паттерн: Сегрегация интерфейсов</h3>
+                        <p class="text-green-700 mt-1">Разделяем большой интерфейс на несколько маленьких и сфокусированных. Классы реализуют только те, которые им действительно нужны.</p>
+                        <pre class="bg-gray-800 text-white p-4 rounded-md mt-4 overflow-x-auto"><code class="language-python"><span class="code-comment"># Pattern: Segregated, smaller interfaces.</span>
+<span class="code-keyword">class</span> <span class="code-class">OrderPlacementInterface</span>(ABC): <span class="code-comment"># ...</span>
+<span class="code-keyword">class</span> <span class="code-class">OrderCancellationInterface</span>(ABC): <span class="code-comment"># ...</span>
+
+<span class="code-comment"># Now the client depends only on what it needs.</span>
+<span class="code-keyword">class</span> <span class="code-class">WebstoreOrderProcessor</span>(
+    OrderPlacementInterface,
+    OrderCancellationInterface
+):
+    <span class="code-keyword">def</span> <span class="code-function">place_order</span>(<span class="code-self">self</span>, items): <span class="code-comment">#...</span>
+    <span class="code-keyword">def</span> <span class="code-function">cancel_order</span>(<span class="code-self">self</span>, order_id): <span class="code-comment">#...</span>
+    <span class="code-comment"># No need to implement process_return.</span>
+</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- D: Dependency Inversion Principle -->
+            <div id="d" class="tab-content" style="display: none;">
+                <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                    <h2 class="text-2xl font-bold text-indigo-700">D: Принцип инверсии зависимостей</h2>
+                    <p class="text-md text-gray-700 mt-2 font-semibold">"Модули высокого уровня не должны зависеть от модулей низкого уровня. И те, и другие должны зависеть от абстракций."</p>
+                    <p class="text-gray-600 mt-2">Вместо прямой зависимости от конкретной реализации, код должен зависеть от абстрактного контракта (интерфейса).</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Antipattern -->
+                    <div class="bg-red-50 border border-red-200 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold text-red-800">Антипаттерн: Жесткая связанность</h3>
+                        <p class="text-red-700 mt-1">Высокоуровневый модуль `OrderProcessor` напрямую создаёт и использует низкоуровневый `PayPalPaymentGateway`, что делает их жёстко связанными.</p>
+                        <pre class="bg-gray-800 text-white p-4 rounded-md mt-4 overflow-x-auto"><code class="language-python"><span class="code-comment"># Antipattern: High-level module depends on low-level module.</span>
+<span class="code-keyword">class</span> <span class="code-class">PayPalPaymentGateway</span>:
+    <span class="code-keyword">def</span> <span class="code-function">process</span>(<span class="code-self">self</span>, amount): <span class="code-comment">#...</span>
+
+<span class="code-keyword">class</span> <span class="code-class">OrderProcessor</span>:
+    <span class="code-keyword">def</span> <span class="code-function">__init__</span>(<span class="code-self">self</span>):
+        <span class="code-comment"># Tight coupling to a concrete implementation.</span>
+        <span class="code-self">self</span>.payment_gateway = PayPalPaymentGateway()
+
+    <span class="code-keyword">def</span> <span class="code-function">process_order</span>(<span class="code-self">self</span>, amount):
+        <span class="code-self">self</span>.payment_gateway.process(amount)
+</code></pre>
+                    </div>
+                    <!-- Pattern -->
+                    <div class="bg-green-50 border border-green-200 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold text-green-800">Паттерн: Внедрение зависимостей</h3>
+                        <p class="text-green-700 mt-1">Зависимость от абстракции `PaymentGateway` передаётся (внедряется) извне. `OrderProcessor` больше не знает о конкретной реализации.</p>
+                        <pre class="bg-gray-800 text-white p-4 rounded-md mt-4 overflow-x-auto"><code class="language-python"><span class="code-comment"># Pattern: Both depend on an abstraction.</span>
+<span class="code-keyword">class</span> <span class="code-class">PaymentGateway</span>(ABC):
+    <span class="code-decorator">@abstractmethod</span>
+    <span class="code-keyword">def</span> <span class="code-function">process</span>(<span class="code-self">self</span>, amount): <span class="code-keyword">pass</span>
+
+<span class="code-keyword">class</span> <span class="code-class">PayPalPaymentGateway</span>(PaymentGateway):
+    <span class="code-keyword">def</span> <span class="code-function">process</span>(<span class="code-self">self</span>, amount): <span class="code-comment">#...</span>
+
+<span class="code-keyword">class</span> <span class="code-class">OrderProcessor</span>:
+    <span class="code-comment"># Depends on the abstraction, not a concrete class.</span>
+    <span class="code-keyword">def</span> <span class="code-function">__init__</span>(<span class="code-self">self</span>, payment_gateway: PaymentGateway):
+        <span class="code-self">self</span>.payment_gateway = payment_gateway
+
+    <span class="code-keyword">def</span> <span class="code-function">process_order</span>(<span class="code-self">self</span>, amount):
+        <span class="code-self">self</span>.payment_gateway.process(amount)
+</code></pre>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabs = document.querySelectorAll('.tab-button');
+            const contents = document.querySelectorAll('.tab-content');
+
+            function switchTab(tabId) {
+                // Set button styles
+                tabs.forEach(tab => {
+                    if (tab.dataset.tab === tabId) {
+                        tab.classList.remove('tab-inactive');
+                        tab.classList.add('tab-active');
+                    } else {
+                        tab.classList.remove('tab-active');
+                        tab.classList.add('tab-inactive');
+                    }
+                });
+
+                // Show/hide content
+                contents.forEach(content => {
+                    if (content.id === tabId) {
+                        content.style.display = 'block';
+                    } else {
+                        content.style.display = 'none';
+                    }
+                });
+            }
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    switchTab(tab.dataset.tab);
+                });
+            });
+
+            // Initial state
+            switchTab('s');
+        });
+    </script>
+
+    <a href="./index.html" class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 rounded-full bg-blue-600 text-white px-4 py-2 shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" aria-label="На главную">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M4 10v10a1 1 0 001 1h4a1 1 0 001-1v-6h4v6a1 1 0 001 1h4a1 1 0 001-1V10" />
+        </svg>
+        <span class="hidden sm:inline">На главную</span>
+    </a>
+
+</body>
+</html>
