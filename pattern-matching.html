@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный конспект: Pattern Matching в Python</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+        .tab-btn.active {
+            color: #3b82f6; /* blue-500 */
+            border-bottom-color: #3b82f6;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .code-block {
+            background-color: #1f2937; /* gray-800 */
+            color: #d1d5db; /* gray-300 */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+        }
+        .code-block .keyword { color: #c084fc; } /* purple-400 */
+        .code-block .literal { color: #f59e0b; } /* amber-400 */
+        .code-block .string { color: #6ee7b7; } /* emerald-300 */
+        .code-block .comment { color: #6b7280; } /* gray-500 */
+        .code-block .variable { color: #93c5fd; } /* blue-300 */
+        .code-block .function { color: #818cf8; } /* indigo-400 */
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-2">Структурное сопоставление с образцом</h1>
+            <p class="text-lg text-gray-400">Интерактивный конспект по `match...case` в Python 3.10+</p>
+        </header>
+
+        <!-- Main Navigation Tabs -->
+        <nav class="flex justify-center border-b border-gray-700 mb-8">
+            <button class="tab-btn active text-lg font-medium py-4 px-6 border-b-2 border-transparent" onclick="showTab('intro')">Введение</button>
+            <button class="tab-btn text-lg font-medium py-4 px-6 border-b-2 border-transparent" onclick="showTab('patterns')">Типы образцов</button>
+            <button class="tab-btn text-lg font-medium py-4 px-6 border-b-2 border-transparent" onclick="showTab('advanced')">Продвинутые техники</button>
+            <button class="tab-btn text-lg font-medium py-4 px-6 border-b-2 border-transparent" onclick="showTab('practice')">Практика</button>
+            <button class="tab-btn text-lg font-medium py-4 px-6 border-b-2 border-transparent" onclick="showTab('comparison')">Сравнение</button>
+        </nav>
+
+        <main>
+            <!-- Introduction Section -->
+            <section id="intro" class="content-section active">
+                <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-blue-400 mb-4">Новая парадигма управления потоком</h2>
+                    <p class="mb-4 text-gray-300">Введенный в Python 3.10, оператор <code class="bg-gray-700 text-purple-300 px-2 py-1 rounded">match...case</code> — это не просто "синтаксический сахар", а фундаментальный сдвиг в обработке сложной условной логики. Он объединяет две мощные концепции:</p>
+                    <ul class="list-disc list-inside space-y-2 mb-4 pl-4">
+                        <li><span class="font-semibold text-white">Управление потоком выполнения</span> (ветвление, как в if/elif).</li>
+                        <li><span class="font-semibold text-white">Деструктуризация</span> (распаковка значений из структур данных).</li>
+                    </ul>
+                    <p class="mb-4 text-gray-300">Основная идея — описать "форму" или структуру данных, которую вы ожидаете, и извлечь из неё нужные части в одной операции.</p>
+                     <h3 class="text-xl font-bold text-blue-400 mt-6 mb-3">Основы синтаксиса и выполнения</h3>
+                    <pre class="code-block"><code class="language-python"><span class="keyword">match</span> <span class="variable">subject</span>:
+    <span class="keyword">case</span> <span class="literal">&lt;pattern_1&gt;</span> <span class="keyword">if</span> <span class="variable">&lt;guard_1&gt;</span>:
+        <span class="comment"># Block 1</span>
+    <span class="keyword">case</span> <span class="literal">&lt;pattern_2&gt;</span> <span class="keyword">if</span> <span class="variable">&lt;guard_2&gt;</span>:
+        <span class="comment"># Block 2</span>
+    <span class="keyword">case</span> _:
+        <span class="comment"># Default case (wildcard)</span>
+</code></pre>
+                    <ul class="list-disc list-inside space-y-2 mt-4 pl-4">
+                        <li>Выражение-субъект (<code class="bg-gray-700 px-1 rounded">subject</code>) вычисляется один раз.</li>
+                        <li>Образцы (<code class="bg-gray-700 px-1 rounded">pattern</code>) проверяются последовательно сверху вниз.</li>
+                        <li>Выполняется блок кода первого совпавшего образца, после чего оператор <code class="bg-gray-700 px-1 rounded">match</code> завершается.</li>
+                        <li>Поведение "проваливания" (fall-through), как в C, отсутствует.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Pattern Types Section -->
+            <section id="patterns" class="content-section">
+                 <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-blue-400 mb-4">Таксономия типов образцов</h2>
+                    <p class="mb-6 text-gray-300">Сила <code class="bg-gray-700 text-purple-300 px-2 py-1 rounded">match</code> заключается в разнообразии и композиционности образцов. Каждый из них предназначен для проверки определенных аспектов структуры и значения данных.</p>
+
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white">Литеральные и стоимостные образцы</h3>
+                            <p class="text-gray-400">Проверяют на точное равенство (<code class="bg-gray-700 px-1 rounded">==</code> для значений, <code class="bg-gray-700 px-1 rounded">is</code> для <code class="bg-gray-700 px-1 rounded">True/False/None</code>).</p>
+                            <pre class="code-block mt-2"><code class="language-python"><span class="keyword">case</span> <span class="literal">404</span>: ...
+<span class="keyword">case</span> <span class="string">"Not Found"</span>: ...
+<span class="keyword">case</span> <span class="literal">None</span>: ...
+<span class="keyword">case</span> <span class="variable">MyEnum.VALUE</span>: <span class="comment"># Value pattern</span></code></pre>
+                        </div>
+                         <div>
+                            <h3 class="text-xl font-semibold text-white">Образцы захвата (Capture Patterns)</h3>
+                            <p class="text-gray-400">Всегда успешен. Захватывает значение субъекта в переменную. <code class="bg-gray-700 px-1 rounded">_</code> (wildcard) — особый случай, который совпадает, но не захватывает значение.</p>
+                            <pre class="code-block mt-2"><code class="language-python"><span class="keyword">case</span> <span class="variable">x</span>:
+    <span class="function">print</span>(f<span class="string">"Value captured: {x}"</span>)
+<span class="keyword">case</span> [<span class="variable">x</span>, _, <span class="variable">z</span>]: <span class="comment"># Captures first and third, ignores second</span></code></pre>
+                        </div>
+                         <div>
+                            <h3 class="text-xl font-semibold text-white">Последовательностные образцы (Sequence Patterns)</h3>
+                            <p class="text-gray-400">Сопоставляются с <code class="bg-gray-700 px-1 rounded">list</code> и <code class="bg-gray-700 px-1 rounded">tuple</code>. Работают аналогично распаковке. Требуют точного совпадения длины (если не используется <code class="bg-gray-700 px-1 rounded">*</code>).</p>
+                             <pre class="code-block mt-2"><code class="language-python"><span class="keyword">case</span> [<span class="variable">x</span>, <span class="variable">y</span>]: ... <span class="comment"># Exactly two elements</span>
+<span class="keyword">case</span> (<span class="literal">0</span>, <span class="variable">y</span>): ... <span class="comment"># Tuple starting with 0</span>
+<span class="keyword">case</span> [<span class="variable">head</span>, *<span class="variable">tail</span>]: ... <span class="comment"># Capture head and the rest</span></code></pre>
+                        </div>
+                         <div>
+                            <h3 class="text-xl font-semibold text-white">Отображенческие образцы (Mapping Patterns)</h3>
+                            <p class="text-gray-400">Сопоставляются со словарями. Проверяют наличие ключей. По умолчанию игнорируют лишние ключи.</p>
+                             <pre class="code-block mt-2"><code class="language-python"><span class="keyword">case</span> {<span class="string">"name"</span>: <span class="variable">name</span>, <span class="string">"age"</span>: <span class="literal">18</span>}: ...
+<span class="keyword">case</span> {<span class="string">"user_id"</span>: <span class="variable">uid</span>, **<span class="variable">rest</span>}: <span class="comment"># Capture one key and the rest of the dict</span></code></pre>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-white">Классовые образцы (Class Patterns)</h3>
+                            <p class="text-gray-400">Сопоставляют экземпляры классов и извлекают их атрибуты. Начинается с неявной проверки <code class="bg-gray-700 px-1 rounded">isinstance()</code>.</p>
+                             <pre class="code-block mt-2"><code class="language-python"><span class="keyword">case</span> <span class="function">Point</span>(<span class="variable">x</span>=<span class="literal">0</span>, <span class="variable">y</span>=<span class="variable">y_val</span>): ... <span class="comment"># Positional attributes</span>
+<span class="keyword">case</span> <span class="function">Number</span>(<span class="variable">value</span>): ... <span class="comment"># Named attributes (if __match_args__ is set)</span>
+<span class="keyword">case</span> <span class="function">int</span>(): ... <span class="comment"># Type check (note the parentheses!)</span></code></pre>
+                        </div>
+                    </div>
+                 </div>
+            </section>
+
+             <!-- Advanced Techniques Section -->
+            <section id="advanced" class="content-section">
+                <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-blue-400 mb-4">Продвинутые техники</h2>
+                    <p class="mb-6 text-gray-300">Комбинируя базовые образцы, можно создавать мощные и выразительные конструкции.</p>
+
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white">OR-образцы ( | )</h3>
+                            <p class="text-gray-400">Объединяют несколько альтернативных образцов в один блок. Все альтернативы должны связывать один и тот же набор переменных.</p>
+                            <pre class="code-block mt-2"><code class="language-python"><span class="keyword">case</span> <span class="string">"quit"</span> | <span class="string">"exit"</span>:
+    <span class="function">quit_game</span>()
+<span class="keyword">case</span> [<span class="string">"go"</span>, (<span class="string">"north"</span> | <span class="string">"south"</span>) <span class="keyword">as</span> <span class="variable">direction</span>]: ...</code></pre>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-white">AS-образцы ( as )</h3>
+                            <p class="text-gray-400">Позволяют связать всё значение, подошедшее под подобразец, с переменной.</p>
+                            <pre class="code-block mt-2"><code class="language-python"><span class="keyword">case</span> {<span class="string">"user"</span>: <span class="variable">u</span>, <span class="string">"action"</span>: <span class="string">"login"</span>} <span class="keyword">as</span> <span class="variable">login_event</span>:
+    <span class="function">log_event</span>(<span class="variable">login_event</span>)
+    <span class="function">process_user</span>(<span class="variable">u</span>)</code></pre>
+                        </div>
+                         <div>
+                            <h3 class="text-xl font-semibold text-white">Условия-ограничители ( if )</h3>
+                            <p class="text-gray-400">Добавляют дополнительную проверку, основанную на значении. Условие вычисляется только после успешного структурного сопоставления. Захваченные переменные доступны в условии.</p>
+                            <pre class="code-block mt-2"><code class="language-python"><span class="keyword">case</span> <span class="function">Point</span>(<span class="variable">x</span>, <span class="variable">y</span>) <span class="keyword">if</span> <span class="variable">x</span> == <span class="variable">y</span>:
+    <span class="function">print</span>(<span class="string">"Point is on the main diagonal."</span>)
+<span class="keyword">case</span> [<span class="keyword">*</span><span class="variable">numbers</span>] <span class="keyword">if</span> <span class="function">sum</span>(<span class="variable">numbers</span>) > <span class="literal">100</span>: ...</code></pre>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-white">Вложенные образцы</h3>
+                            <p class="text-gray-400">Все типы образцов могут быть вложены друг в друга для сопоставления со сложными иерархическими структурами данных.</p>
+                             <pre class="code-block mt-2"><code class="language-python"><span class="keyword">case</span> {<span class="string">"posts"</span>: [<span class="comment"># list of dicts</span>
+    {<span class="string">"id"</span>: <span class="function">int</span>(<span class="variable">post_id</span>), <span class="string">"tags"</span>: [<span class="string">"python"</span>, <span class="keyword">*</span>_]} <span class="keyword">as</span> <span class="variable">first_post</span>,
+    <span class="keyword">*</span>_
+]}:
+    <span class="function">print</span>(f<span class="string">"First Python post ID: {post_id}"</span>)</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Practice Section -->
+            <section id="practice" class="content-section">
+                <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-blue-400 mb-4">Интерактивная практика</h2>
+                    <p class="mb-6 text-gray-300">Попробуйте разные входные данные, чтобы увидеть, как работает сопоставление с образцом в действии.</p>
+
+                    <!-- Example 1: API Response Parser -->
+                    <div class="bg-gray-900/50 p-6 rounded-lg mb-8 border border-gray-700">
+                        <h3 class="text-xl font-semibold text-white mb-3">Пример 1: Парсер событий API (JSON)</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="json-input" class="block mb-2 text-sm font-medium text-gray-400">Входные данные (JSON):</label>
+                                <textarea id="json-input" rows="8" class="w-full p-2 bg-gray-700 border border-gray-600 rounded-md text-gray-200 focus:ring-blue-500 focus:border-blue-500">{"type": "click", "location": [100, 250]}</textarea>
+                                <button onclick="runJsonExample()" class="mt-3 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition-colors">Выполнить</button>
+                            </div>
+                            <div>
+                                 <label class="block mb-2 text-sm font-medium text-gray-400">Код:</label>
+                                 <pre class="code-block text-sm"><code class="language-python"><span class="keyword">match</span> <span class="variable">event</span>:
+    <span class="keyword">case</span> {<span class="string">"type"</span>: <span class="string">"click"</span>, <span class="string">"location"</span>: [<span class="function">int</span>(<span class="variable">x</span>), <span class="function">int</span>(<span class="variable">y</span>)]}:
+        <span class="function">print</span>(f<span class="string">"Клик в ({x}, {y})"</span>)
+    <span class="keyword">case</span> {<span class="string">"type"</span>: <span class="string">"keypress"</span>, <span class="string">"key"</span>: <span class="function">str</span>(<span class="variable">key</span>)}:
+        <span class="function">print</span>(f<span class="string">"Нажата клавиша: {key}"</span>)
+    <span class="keyword">case</span> {<span class="string">"type"</span>: <span class="string">"message"</span>, <span class="string">"content"</span>: <span class="variable">c</span>} <span class="keyword">if</span> <span class="function">len</span>(<span class="variable">c</span>) > 0:
+        <span class="function">print</span>(f<span class="string">"Сообщение: {c}"</span>)
+    <span class="keyword">case</span> _:
+        <span class="function">print</span>(<span class="string">"Неизвестное событие"</span>)</code></pre>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <p class="text-sm font-medium text-gray-400">Результат:</p>
+                            <div id="json-output" class="mt-1 p-3 bg-gray-700 rounded-md min-h-[40px] text-emerald-300 font-mono"></div>
+                        </div>
+                    </div>
+
+                    <!-- Example 2: Command Parser -->
+                     <div class="bg-gray-900/50 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold text-white mb-3">Пример 2: Парсер команд</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="command-input" class="block mb-2 text-sm font-medium text-gray-400">Введите команду:</label>
+                                <input id="command-input" type="text" value="go north" class="w-full p-2 bg-gray-700 border border-gray-600 rounded-md text-gray-200 focus:ring-blue-500 focus:border-blue-500">
+                                <button onclick="runCommandExample()" class="mt-3 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition-colors">Выполнить</button>
+                            </div>
+                            <div>
+                                 <label class="block mb-2 text-sm font-medium text-gray-400">Код:</label>
+                                 <pre class="code-block text-sm"><code class="language-python"><span class="keyword">match</span> <span class="variable">command</span>.<span class="function">split</span>():
+    <span class="keyword">case</span> [<span class="string">"quit"</span>] | [<span class="string">"exit"</span>]:
+        <span class="keyword">return</span> (<span class="string">"exit_game"</span>, <span class="literal">None</span>)
+    <span class="keyword">case</span> [<span class="string">"go"</span>, <span class="variable">direction</span>]:
+        <span class="keyword">return</span> (<span class="string">"move"</span>, <span class="variable">direction</span>)
+    <span class="keyword">case</span> [<span class="string">"get"</span>, <span class="variable">item</span>]:
+        <span class="keyword">return</span> (<span class="string">"take"</span>, <span class="variable">item</span>)
+    <span class="keyword">case</span> _:
+        <span class="keyword">return</span> (<span class="string">"unknown"</span>, <span class="variable">command</span>)</code></pre>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <p class="text-sm font-medium text-gray-400">Результат (возвращаемое значение):</p>
+                            <div id="command-output" class="mt-1 p-3 bg-gray-700 rounded-md min-h-[40px] text-emerald-300 font-mono"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+             <!-- Comparison Section -->
+            <section id="comparison" class="content-section">
+                <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-blue-400 mb-4">Сравнение с другими идиомами</h2>
+                    <p class="mb-6 text-gray-300"><code class="bg-gray-700 text-purple-300 px-2 py-1 rounded">match</code> не заменяет полностью <code class="bg-gray-700 px-1 rounded">if-elif-else</code> или диспетчеризацию по словарю. Каждый инструмент хорош для своей задачи.</p>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-700/50">
+                                    <th class="p-3 font-semibold border-b border-gray-600">Характеристика</th>
+                                    <th class="p-3 font-semibold border-b border-gray-600">if-elif-else</th>
+                                    <th class="p-3 font-semibold border-b border-gray-600">Диспетчеризация по словарю</th>
+                                    <th class="p-3 font-semibold border-b border-gray-600">match...case</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-gray-300">
+                                <tr class="hover:bg-gray-700/30">
+                                    <td class="p-3 border-b border-gray-700 font-medium text-white">Основной сценарий</td>
+                                    <td class="p-3 border-b border-gray-700">Произвольная булева логика, проверка диапазонов</td>
+                                    <td class="p-3 border-b border-gray-700">Сопоставление точных ключей со значениями/действиями</td>
+                                    <td class="p-3 border-b border-gray-700">Декомпозиция и проверка структуры данных</td>
+                                </tr>
+                                 <tr class="hover:bg-gray-700/30">
+                                    <td class="p-3 border-b border-gray-700 font-medium text-white">Деструктуризация</td>
+                                    <td class="p-3 border-b border-gray-700">Ручная, требует отдельных операторов</td>
+                                    <td class="p-3 border-b border-gray-700">Неприменимо</td>
+                                    <td class="p-3 border-b border-gray-700">Встроена в процесс сопоставления</td>
+                                </tr>
+                                 <tr class="hover:bg-gray-700/30">
+                                    <td class="p-3 border-b border-gray-700 font-medium text-white">Читаемость</td>
+                                    <td class="p-3 border-b border-gray-700">Снижается с ростом вложенности</td>
+                                    <td class="p-3 border-b border-gray-700">Высокая для статических таблиц</td>
+                                    <td class="p-3 border-b border-gray-700">Высокая для сложных структур</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-red-400 mt-8 mb-3">Анти-паттерны</h3>
+                    <p class="mb-4">Не используйте <code class="bg-gray-700 px-1 rounded">match</code> там, где <code class="bg-gray-700 px-1 rounded">if</code> справится лучше и проще:</p>
+                     <pre class="code-block"><code class="language-python"><span class="comment"># Плохо: слишком многословно</span>
+<span class="keyword">match</span> <span class="variable">n</span> % <span class="literal">2</span>:
+    <span class="keyword">case</span> <span class="literal">0</span>:
+        <span class="function">print</span>(<span class="string">"Even"</span>)
+    <span class="keyword">case</span> <span class="literal">1</span>:
+        <span class="function">print</span>(<span class="string">"Odd"</span>)
+
+<span class="comment"># Хорошо: лаконично и понятно</span>
+<span class="keyword">if</span> <span class="variable">n</span> % <span class="literal">2</span> == <span class="literal">0</span>:
+    <span class="function">print</span>(<span class="string">"Even"</span>)
+<span class="keyword">else</span>:
+    <span class="function">print</span>(<span class="string">"Odd"</span>)</code></pre>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+    // --- Navigation Logic ---
+    const tabs = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.content-section');
+
+    function showTab(tabName) {
+        tabs.forEach(tab => {
+            tab.classList.toggle('active', tab.getAttribute('onclick').includes(`'${tabName}'`));
+        });
+        sections.forEach(section => {
+            section.classList.toggle('active', section.id === tabName);
+        });
+    }
+
+    // --- Interactive Examples Logic (Simplified JS Simulation) ---
+
+    // Example 1: JSON Parser
+    const jsonInput = document.getElementById('json-input');
+    const jsonOutput = document.getElementById('json-output');
+
+    function runJsonExample() {
+        let event;
+        try {
+            event = JSON.parse(jsonInput.value);
+        } catch (e) {
+            jsonOutput.textContent = `Ошибка: Некорректный JSON. ${e.message}`;
+            jsonOutput.style.color = '#f87171'; // red-400
+            return;
+        }
+
+        jsonOutput.style.color = '#6ee7b7'; // emerald-300
+
+        // Simulating match...case
+        if (typeof event === 'object' && event !== null && event.type === 'click' && Array.isArray(event.location) && event.location.length === 2 && typeof event.location[0] === 'number' && typeof event.location[1] === 'number') {
+            const [x, y] = event.location;
+            jsonOutput.textContent = `Клик в (${x}, ${y})`;
+        } else if (typeof event === 'object' && event !== null && event.type === 'keypress' && typeof event.key === 'string') {
+            const key = event.key;
+            jsonOutput.textContent = `Нажата клавиша: ${key}`;
+        } else if (typeof event === 'object' && event !== null && event.type === 'message' && typeof event.content === 'string' && event.content.length > 0) {
+            const c = event.content;
+            jsonOutput.textContent = `Сообщение: ${c}`;
+        } else {
+            jsonOutput.textContent = 'Неизвестное событие';
+        }
+    }
+
+    // Example 2: Command Parser
+    const commandInput = document.getElementById('command-input');
+    const commandOutput = document.getElementById('command-output');
+
+    function runCommandExample() {
+        const command = commandInput.value.trim().toLowerCase();
+        const parts = command.split(/\s+/);
+        commandOutput.style.color = '#6ee7b7'; // emerald-300
+
+        // Simulating match...case
+        if (parts.length === 1 && (parts[0] === 'quit' || parts[0] === 'exit')) {
+            commandOutput.textContent = `('exit_game', None)`;
+        } else if (parts.length === 2 && parts[0] === 'go') {
+            const direction = parts[1];
+            commandOutput.textContent = `('move', '${direction}')`;
+        } else if (parts.length === 2 && parts[0] === 'get') {
+            const item = parts[1];
+            commandOutput.textContent = `('take', '${item}')`;
+        } else {
+            commandOutput.textContent = `('unknown', '${command}')`;
+        }
+    }
+
+    // Initial run for examples on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        runJsonExample();
+        runCommandExample();
+    });
+
+</script>
+</body>
+</html>
