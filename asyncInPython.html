@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный конспект: Асинхронность с asyncio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827;
+            color: #e5e7eb;
+        }
+        .card {
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+        }
+        .modal {
+            background-color: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(8px);
+        }
+        .modal-content {
+            background-color: #1f2937;
+            border: 1px solid #4b5563;
+        }
+        .code-block {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .tab-button.active {
+            background-color: #3b82f6;
+            color: #ffffff;
+        }
+        .tab-button {
+            background-color: #374151;
+            color: #d1d5db;
+        }
+        .diagram-box {
+            border: 2px dashed #4b5563;
+        }
+        .arrow {
+            color: #6b7280;
+        }
+        .comparison-table td, .comparison-table th {
+            border: 1px solid #374151;
+            padding: 12px;
+        }
+        .comparison-table th {
+            background-color: #374151;
+        }
+        .pro-con-list {
+            list-style: none;
+            padding: 0;
+        }
+        .pro-con-list li::before {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .pro-item::before {
+            content: '✓';
+            color: #34d399;
+        }
+        .con-item::before {
+            content: '✗';
+            color: #f87171;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8">
+
+    <header class="text-center mb-10">
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-2">Асинхронность с asyncio в Python</h1>
+        <p class="text-lg text-gray-400">Интерактивный конспект для опытного бэкенд-разработчика</p>
+    </header>
+
+    <main id="card-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Cards will be injected here by JS -->
+    </main>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden modal">
+        <div id="modal-content" class="modal-content rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 bg-gray-800/80 backdrop-blur-sm p-4 flex justify-between items-center border-b border-gray-600 z-10">
+                <h2 id="modal-title" class="text-2xl font-bold text-white"></h2>
+                <button id="modal-close" class="text-gray-400 hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6">
+                <!-- Modal content goes here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const contentData = [
+            {
+                id: 'why-async',
+                title: 'Зачем нужна асинхронность?',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 mx-auto mb-4 text-blue-400"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+                description: 'Эффективность I/O-bound задач и преимущества неблокирующих операций.',
+                details: `
+                    <h3 class="text-xl font-semibold mb-4 text-blue-300">Проблема: Блокирующий I/O</h3>
+                    <p class="mb-6 text-gray-300">Традиционный синхронный код неэффективно использует ресурсы при ожидании операций ввода-вывода (I/O), таких как сетевые запросы или чтение из БД. Процессор простаивает, ожидая ответа.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                        <div class="diagram-box rounded-lg p-4">
+                            <h4 class="font-semibold text-center mb-3">Синхронное выполнение</h4>
+                            <div class="space-y-2 text-sm text-center">
+                                <div class="bg-gray-700 p-2 rounded">Задача 1 (CPU)</div>
+                                <div class="bg-red-900/50 p-2 rounded animate-pulse">Ожидание I/O</div>
+                                <div class="bg-gray-700 p-2 rounded">Задача 2 (CPU)</div>
+                                <div class="bg-red-900/50 p-2 rounded animate-pulse">Ожидание I/O</div>
+                                <p class="text-xs text-gray-500 mt-2">Задачи выполняются строго последовательно.</p>
+                            </div>
+                        </div>
+                        <div class="diagram-box rounded-lg p-4">
+                            <h4 class="font-semibold text-center mb-3">Асинхронное выполнение</h4>
+                             <div class="space-y-2 text-sm text-center">
+                                <div class="bg-gray-700 p-2 rounded">Задача 1 (CPU)</div>
+                                <div class="bg-green-800/60 p-2 rounded">Переключение на Задачу 2 во время I/O</div>
+                                <div class="bg-gray-700 p-2 rounded">Задача 2 (CPU)</div>
+                                <div class="bg-green-800/60 p-2 rounded">Возврат к Задаче 1 после I/O</div>
+                                <p class="text-xs text-gray-500 mt-2">Время простоя используется для других задач.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-8 mb-4 text-blue-300">Ключевые преимущества asyncio</h3>
+                    <ul class="space-y-3 text-gray-300">
+                        <li class="flex items-start"><span class="text-green-400 mr-3 mt-1">&#10003;</span> <strong>Неблокирующий I/O:</strong> Повышает отзывчивость и пропускную способность.</li>
+                        <li class="flex items-start"><span class="text-green-400 mr-3 mt-1">&#10003;</span> <strong>Эффективная конкурентность:</strong> Обработка тысяч соединений с минимальными накладными расходами.</li>
+                        <li class="flex items-start"><span class="text-green-400 mr-3 mt-1">&#10003;</span> <strong>Масштабируемость:</strong> Идеально для высоконагруженных систем.</li>
+                        <li class="flex items-start"><span class="text-green-400 mr-3 mt-1">&#10003;</span> <strong>Упрощенный код:</strong> Синтаксис <code>async/await</code> более читаем, чем колбэки.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'core-concepts',
+                title: 'Ключевые концепции',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 mx-auto mb-4 text-green-400"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+                description: 'Корутины, Задачи, Фьючерсы и цикл событий.',
+                details: `
+                    <div class="flex items-center justify-center p-4 rounded-lg bg-gray-900 mb-6">
+                        <div class="text-center">
+                            <span class="font-mono text-blue-400">async def my_coro()</span>
+                            <div class="text-2xl arrow my-2">&darr;</div>
+                            <div class="font-mono text-sm text-gray-400">вызов возвращает</div>
+                            <div class="text-2xl arrow my-2">&darr;</div>
+                            <span class="font-mono bg-gray-700 px-2 py-1 rounded">Coroutine Object</span>
+                            <div class="text-2xl arrow my-2">&darr;</div>
+                            <div class="font-mono text-sm text-gray-400">оборачивается в</div>
+                            <div class="text-2xl arrow my-2">&darr;</div>
+                            <span class="font-mono bg-blue-900/70 text-blue-300 px-2 py-1 rounded">asyncio.Task</span>
+                            <div class="text-2xl arrow my-2">&darr;</div>
+                            <div class="font-mono text-sm text-gray-400">и планируется в</div>
+                            <div class="text-2xl arrow my-2">&darr;</div>
+                            <span class="font-mono bg-green-900/70 text-green-300 px-2 py-1 rounded">Event Loop</span>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mb-4 text-green-300">Основные компоненты</h3>
+                    <ul class="space-y-4">
+                        <li><strong>Корутина (Coroutine):</strong> Функция, объявленная с <code>async def</code>. Может приостанавливать свое выполнение (<code>await</code>) и возобновлять его позже. Является основным строительным блоком.</li>
+                        <li><strong>Задача (Task):</strong> Объект, который планирует и запускает корутину в цикле событий. Позволяет корутинам выполняться конкурентно. Создается через <code>asyncio.create_task()</code>.</li>
+                        <li><strong>Фьючерс (Future):</strong> Низкоуровневый объект, представляющий "обещание" будущего результата асинхронной операции. Task является его подклассом.</li>
+                    </ul>
+
+                    <h3 class="text-xl font-semibold mt-8 mb-4 text-green-300">Сравнение: <code>await</code> vs <code>yield</code></h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left comparison-table rounded-lg">
+                           <thead>
+                              <tr>
+                                 <th>Критерий</th>
+                                 <th class="text-yellow-300"><code>await</code></th>
+                                 <th class="text-purple-300"><code>yield</code></th>
+                              </tr>
+                           </thead>
+                           <tbody>
+                              <tr>
+                                 <td>Тип функции</td>
+                                 <td>Корутина (<code>async def</code>)</td>
+                                 <td>Генератор (<code>def</code>)</td>
+                              </tr>
+                              <tr>
+                                 <td>Назначение паузы</td>
+                                 <td>Ожидание завершения другой асинхронной операции.</td>
+                                 <td>Производство (возврат) значения для итератора.</td>
+                              </tr>
+                              <tr>
+                                 <td>Контекст</td>
+                                 <td>Кооперативная многозадачность, неблокирующий I/O.</td>
+                                 <td>Создание итерируемых последовательностей, ленивые вычисления.</td>
+                              </tr>
+                           </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                id: 'event-loop',
+                title: 'Event Loop: Сердце asyncio',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 mx-auto mb-4 text-purple-400"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`,
+                description: 'Как работает цикл событий и как им управлять.',
+                details: `
+                    <h3 class="text-xl font-semibold mb-4 text-purple-300">Как работает Event Loop</h3>
+                    <p class="mb-4">Это ядро asyncio. Бесконечный цикл, который:</p>
+                    <ol class="list-decimal list-inside space-y-2 mb-6 pl-4">
+                        <li>Запускает задачи (Tasks).</li>
+                        <li>Приостанавливает задачу, когда она встречает <code>await</code>.</li>
+                        <li>Переключается на выполнение другой готовой к работе задачи.</li>
+                        <li>Возобновляет первую задачу, когда ожидаемая операция завершена.</li>
+                    </ol>
+                    <div class="p-4 bg-gray-900 rounded-lg text-center">
+                        <p class="font-mono text-lg">Event Loop (один поток)</p>
+                        <div class="flex justify-around items-center mt-4">
+                            <span class="bg-blue-600 px-3 py-1 rounded">Task 1</span>
+                            <span class="text-gray-500">&lrarr;</span>
+                            <span class="bg-green-600 px-3 py-1 rounded">Task 2</span>
+                             <span class="text-gray-500">&lrarr;</span>
+                            <span class="bg-yellow-600 px-3 py-1 rounded">Task 3</span>
+                        </div>
+                        <p class="text-sm text-gray-400 mt-3">Эффективное переключение между задачами во время ожидания I/O</p>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-8 mb-4 text-purple-300">Способы запуска</h3>
+                     <div class="space-y-4">
+                        <div>
+                            <h4 class="font-semibold text-lg"><code>asyncio.run(coro)</code> <span class="text-sm font-normal text-green-400">(Рекомендуемый способ)</span></h4>
+                            <p class="text-gray-400 text-sm">Автоматически создает и закрывает цикл. Идеально для основной точки входа приложения.</p>
+                            <pre class="code-block p-3 rounded-md mt-2 text-sm"><code># main.py
+async def main():
+    # Application logic here
+    print("Hello from async world")
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-lg"><code>loop.run_until_complete(future)</code></h4>
+                            <p class="text-gray-400 text-sm">Запускает цикл до завершения конкретной задачи. Требует ручного управления циклом.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-lg"><code>loop.run_forever()</code></h4>
+                            <p class="text-gray-400 text-sm">Запускает цикл "навсегда" до явной остановки. Используется в долгоживущих сервисах (например, веб-серверах).</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'async-io',
+                title: 'Асинхронный I/O',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 mx-auto mb-4 text-yellow-400"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`,
+                description: 'Работа с HTTP, файлами и другими ресурсами.',
+                details: `
+                    <h3 class="text-xl font-semibold mb-4 text-yellow-300">Внешние библиотеки и стандартные средства</h3>
+                    <p class="mb-6">Экосистема Python предлагает богатый набор инструментов для асинхронных операций.</p>
+
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="text-lg font-semibold">HTTP-запросы с <code>aiohttp</code></h4>
+                            <pre class="code-block p-3 rounded-md mt-2 text-sm"><code>import aiohttp
+import asyncio
+
+async def fetch(session, url):
+    # Use 'async with' for proper resource management
+    async with session.get(url) as response:
+        return await response.text()
+
+async def main():
+    async with aiohttp.ClientSession() as session:
+        html = await fetch(session, 'http://python.org')
+        print(html[:100])
+
+asyncio.run(main())
+</code></pre>
+                        </div>
+
+                        <div>
+                            <h4 class="text-lg font-semibold">Файловые операции с <code>aiofiles</code></h4>
+                             <p class="text-gray-400 text-sm">Стандартные файловые операции блокирующие. <code>aiofiles</code> делегирует их в отдельный поток, предоставляя асинхронный API.</p>
+                            <pre class="code-block p-3 rounded-md mt-2 text-sm"><code>import aiofiles
+import asyncio
+
+async def main():
+    # 'async with' also works for files
+    async with aiofiles.open('file.txt', mode='w') as f:
+        await f.write('Hello, async files!')
+
+    async with aiofiles.open('file.txt', mode='r') as f:
+        contents = await f.read()
+        print(contents)
+
+    # Iterate over lines asynchronously
+    async with aiofiles.open('file.txt', mode='r') as f:
+        async for line in f:
+            print(line.strip())
+
+asyncio.run(main())
+</code></pre>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-8 mb-4 text-yellow-300">Асинхронные идиомы</h3>
+                    <ul class="space-y-3">
+                        <li><code>async with</code>: Асинхронный контекстный менеджер. Гарантирует корректное открытие и закрытие асинхронных ресурсов (сессий, файлов, соединений).</li>
+                        <li><code>async for</code>: Асинхронный итератор. Позволяет перебирать элементы, получение которых может быть I/O-bound операцией, не блокируя цикл событий.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'best-practices',
+                title: 'Лучшие практики и ошибки',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 mx-auto mb-4 text-red-400"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`,
+                description: 'Как писать надежный асинхронный код и чего избегать.',
+                details: `
+                    <h3 class="text-xl font-semibold mb-4 text-red-300">Распространенные ошибки</h3>
+
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-lg bg-red-900/30 border border-red-500/50">
+                             <h4 class="font-semibold text-red-300 mb-2">НЕПРАВИЛЬНО: Блокирующий код в корутине</h4>
+                             <p class="text-sm text-gray-400 mb-3"><code>time.sleep()</code> блокирует весь event loop. Все остальные задачи останавливаются.</p>
+                             <pre class="code-block p-2 rounded text-xs"><code>import time
+async def wrong():
+    time.sleep(1) # BLOCKS EVERYTHING!</code></pre>
+                        </div>
+                        <div class="p-4 rounded-lg bg-green-900/30 border border-green-500/50">
+                             <h4 class="font-semibold text-green-300 mb-2">ПРАВИЛЬНО: Использовать асинхронные аналоги</h4>
+                             <p class="text-sm text-gray-400 mb-3"><code>asyncio.sleep()</code> приостанавливает только текущую задачу, передавая управление циклу.</p>
+                             <pre class="code-block p-2 rounded text-xs"><code>import asyncio
+async def correct():
+    await asyncio.sleep(1) # Does not block</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-4 mt-4">
+                        <div class="p-4 rounded-lg bg-red-900/30 border border-red-500/50">
+                             <h4 class="font-semibold text-red-300 mb-2">НЕПРАВИЛЬНО: "Забытый" await</h4>
+                             <p class="text-sm text-gray-400 mb-3">Просто вызов корутины создает объект, но не запускает ее. Код никогда не выполнится.</p>
+                             <pre class="code-block p-2 rounded text-xs"><code>async def my_coro():
+    print("This will never print")
+
+# WRONG: does nothing
+my_coro()</code></pre>
+                        </div>
+                        <div class="p-4 rounded-lg bg-green-900/30 border border-green-500/50">
+                             <h4 class="font-semibold text-green-300 mb-2">ПРАВИЛЬНО: Ожидать или планировать</h4>
+                             <p class="text-sm text-gray-400 mb-3">Всегда используйте <code>await</code> или <code>asyncio.create_task()</code> для запуска корутины.</p>
+                             <pre class="code-block p-2 rounded text-xs"><code># Correct ways to run it:
+await my_coro()
+# or
+task = asyncio.create_task(my_coro())</code></pre>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-8 mb-4 text-blue-300">Обработка блокирующих вызовов</h3>
+                    <p class="mb-4">Для интеграции синхронного кода (например, старых библиотек) без блокировки цикла, выгружайте его в отдельный поток:</p>
+                    <pre class="code-block p-3 rounded-md mt-2 text-sm"><code>import requests # a blocking library
+
+async def main():
+    # Run blocking I/O in a separate thread
+    # and await the result without blocking the event loop.
+    loop = asyncio.get_running_loop()
+    response = await loop.run_in_executor(
+        None, # Default ThreadPoolExecutor
+        requests.get, # The blocking function
+        'https://example.com' # Arguments for the function
+    )
+    # For Python 3.9+ you can use asyncio.to_thread()
+    # response = await asyncio.to_thread(requests.get, 'https://example.com')
+
+asyncio.run(main())
+</code></pre>
+
+                `
+            },
+            {
+                id: 'concurrency-patterns',
+                title: 'Паттерны управления конкурентностью',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 mx-auto mb-4 text-teal-400"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6"/><path d="M23 11h-6"/></svg>`,
+                description: 'Семафоры, очереди и блокировки для сложных сценариев.',
+                details: `
+                    <h3 class="text-xl font-semibold mb-4 text-teal-300">Синхронизационные примитивы</h3>
+                    <p class="mb-6">Asyncio предоставляет инструменты, аналогичные многопоточным, для координации корутин.</p>
+
+                    <div class="space-y-8">
+                        <div>
+                            <h4 class="text-lg font-semibold">Семафор (<code>asyncio.Semaphore</code>)</h4>
+                            <p class="text-gray-400 mb-2">Ограничивает количество одновременных выполнений. Полезно для контроля доступа к ресурсам или API с rate-лимитами.</p>
+                            <pre class="code-block p-3 rounded-md mt-2 text-sm"><code># Only 5 workers can run concurrently
+semaphore = asyncio.Semaphore(5)
+
+async def worker(id):
+    async with semaphore:
+        print(f"Worker {id} acquired semaphore")
+        await asyncio.sleep(1)
+        print(f"Worker {id} released semaphore")
+</code></pre>
+                        </div>
+
+                        <div>
+                            <h4 class="text-lg font-semibold">Очередь (<code>asyncio.Queue</code>)</h4>
+                            <p class="text-gray-400 mb-2">Безопасная для конкурентного доступа структура данных (FIFO). Идеальна для паттерна "Производитель-Потребитель".</p>
+                            <pre class="code-block p-3 rounded-md mt-2 text-sm"><code>queue = asyncio.Queue()
+
+# Producer
+await queue.put(item)
+
+# Consumer
+item = await queue.get()
+queue.task_done()
+</code></pre>
+                        </div>
+
+                        <div>
+                            <h4 class="text-lg font-semibold">Блокировка (<code>asyncio.Lock</code>)</h4>
+                            <p class="text-gray-400 mb-2">Обеспечивает эксклюзивный доступ к общему ресурсу, предотвращая состояние гонки (race condition).</p>
+                             <pre class="code-block p-3 rounded-md mt-2 text-sm"><code>lock = asyncio.Lock()
+shared_resource = []
+
+async def modify_resource():
+    async with lock:
+        # This code block is atomic
+        shared_resource.append(1)
+</code></pre>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        const cardGrid = document.getElementById('card-grid');
+        const modal = document.getElementById('modal');
+        const modalContent = document.getElementById('modal-content');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const modalClose = document.getElementById('modal-close');
+
+        // Populate cards
+        contentData.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'card rounded-xl p-6 cursor-pointer flex flex-col items-center text-center';
+            card.dataset.id = item.id;
+            card.innerHTML = `
+                ${item.icon}
+                <h2 class="text-xl font-bold text-white mb-2">${item.title}</h2>
+                <p class="text-gray-400 text-sm flex-grow">${item.description}</p>
+            `;
+            cardGrid.appendChild(card);
+        });
+
+        // Card click listener
+        cardGrid.addEventListener('click', (e) => {
+            const card = e.target.closest('.card');
+            if (card) {
+                const id = card.dataset.id;
+                const data = contentData.find(item => item.id === id);
+                if (data) {
+                    modalTitle.textContent = data.title;
+                    modalBody.innerHTML = data.details;
+                    modal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                }
+            }
+        });
+
+        // Close modal
+        const closeModal = () => {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        };
+
+        modalClose.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Архитектурный Анализ Срезов Python</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #121212; /* Темный фон */
+            color: #E0E0E0; /* Светлый текст */
+        }
+        .card {
+            background-color: #1E1E1E;
+            border-left: 4px solid;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+        }
+        /* Стили для кода */
+        code {
+            background-color: #2D2D2D;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-size: 0.875rem; /* text-sm */
+            color: #4EC9B0; /* Бирюзовый для кода */
+        }
+        .concept-title {
+            color: #A3A3A3;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="text-center mb-10 p-6 bg-purple-900 bg-opacity-30 rounded-xl shadow-2xl border border-purple-800">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-purple-400">
+                Глубокий Анализ Срезов Python (Slicing)
+            </h1>
+            <p class="mt-2 text-lg concept-title">Визуализация ключевых архитектурных компромиссов для запоминания</p>
+        </header>
+
+        <section id="fundamentals" class="grid md:grid-cols-2 gap-6 mb-12">
+
+            <!-- Карточка 1: Поверхностное Копирование (Shallow Copy) -->
+            <div class="card border-purple-500 rounded-xl p-6 shadow-lg">
+                <h2 class="text-xl font-bold mb-3 text-purple-400">1. Механика Срезов: Поверхностное Копирование</h2>
+                <p class="text-sm mb-3 concept-title">CPython (List, Tuple, Str)</p>
+                <div class="space-y-4 text-sm">
+                    <p>Операция среза <code>L[i:j]</code> всегда создает <strong class="text-yellow-400">новый объект-контейнер</strong>. </p>
+                    <p>Однако он заполняется <strong class="text-yellow-400">копиями ссылок</strong> на элементы оригинала. Это называется <strong class="text-yellow-400">поверхностное копирование (Shallow Copy)</strong>.</p>
+                    <p>Это архитектурный компромисс в пользу <strong class="text-green-400">скорости</strong>: Сложность $O(k)$ (где $k$ — длина среза), а не $O(N^2)$ при глубоком копировании.</p>
+                </div>
+            </div>
+
+            <!-- Карточка 2: Опасный Срез (Mutable Danger) -->
+            <div class="card border-red-500 rounded-xl p-6 shadow-lg">
+                <h2 class="text-xl font-bold mb-3 text-red-400">2. Последствия: "Опасный Срез"</h2>
+                <p class="text-sm mb-3 concept-title">Вложенные Изменяемые Объекты</p>
+
+                <div class="space-y-3 text-sm">
+                    <p>Проблема возникает, когда контейнер содержит <strong class="text-red-400">вложенные изменяемые объекты</strong> (например, списки или словари).</p>
+                    <p>Если изменить вложенный объект через срез, <strong class="text-red-400">оригинальный список также изменится</strong>, поскольку обе переменные ссылаются на один и тот же вложенный объект.</p>
+                    <button onclick="runShallowCopyDemo()" class="mt-3 w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-lg transition duration-150 shadow-md">
+                        <i class="fas fa-bug"></i> Продемонстрировать Опасность
+                    </button>
+                    <div id="shallowCopyOutput" class="mt-4 p-3 bg-gray-800 rounded-lg text-xs break-all">
+                        <!-- Результат выполнения кода появится здесь -->
+                        Нажмите кнопку для запуска демонстрации.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="protocol" class="mb-12">
+            <h2 class="text-2xl font-bold mb-4 text-pink-400">Протокол Последовательности и Абстракция</h2>
+            <div class="card border-pink-500 rounded-xl p-6 shadow-lg">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div>
+                        <p class="text-lg font-semibold concept-title">Синтаксический Сахар</p>
+                        <p class="text-sm mt-1">Нотация <code>L[start:stop:step]</code> — это синтаксический сахар.</p>
+                        <div class="mt-2 text-sm">
+                            <code class="block whitespace-pre-wrap">L[1:5:2]</code>
+                            <p class="text-xs text-gray-400 mt-1">Преобразуется в:</p>
+                            <code class="block whitespace-pre-wrap">L.__getitem__(slice(1, 5, 2))</code>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-lg font-semibold concept-title">Объект <code>slice()</code></p>
+                        <p class="text-sm mt-1">Встроенный класс, инкапсулирующий параметры среза (.start, .stop, .step). Пропущенные значения получают <code>None</code>.</p>
+                        <code class="block mt-2">s = slice(None, 10, -1)</code>
+                    </div>
+                    <div>
+                        <p class="text-lg font-semibold concept-title">Канонизация Индексов</p>
+                        <p class="text-sm mt-1">Метод <strong class="text-teal-400"><code>slice.indices(length)</code></strong> нормализует все индексы (отрицательные, None, Out-of-bounds) в конкретный кортеж <code>(start, stop, step)</code>, который можно использовать в <code>range()</code>.</p>
+                        <code class="block mt-2 text-xs">slice(None, 100, -1).indices(5) => (4, -1, -1)</code>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="performance" class="mb-12">
+            <h2 class="text-2xl font-bold mb-4 text-green-400">Производительность (Big O)</h2>
+            <div class="card border-green-500 rounded-xl p-6 shadow-lg overflow-x-auto">
+                <table class="min-w-full text-left text-sm">
+                    <thead>
+                        <tr class="text-green-300 border-b border-gray-700">
+                            <th class="py-2 px-4">Операция</th>
+                            <th class="py-2 px-4">Сложность (Big O)</th>
+                            <th class="py-2 px-4">Причина</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-800">
+                            <td class="py-2 px-4">Извлечение среза (<code>L[i:j]</code>)</td>
+                            <td class="py-2 px-4"><code class="text-yellow-400">$O(k)$</code> (где $k$ — длина среза)</td>
+                            <td class="py-2 px-4 concept-title">Копирование $k$ ссылок и выделение новой памяти.</td>
+                        </tr>
+                        <tr class="border-b border-gray-800">
+                            <td class="py-2 px-4">Удаление/Присваивание срезу, меняющее длину (<code>del L[i:j]</code>)</td>
+                            <td class="py-2 px-4"><code class="text-red-400">$O(N)$</code> (где $N$ — общая длина списка)</td>
+                            <td class="py-2 px-4 concept-title">Требуется сдвиг всех последующих элементов в массиве указателей.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="text-xs mt-4 text-gray-400">
+                    <strong class="text-red-300">ПРАКТИЧЕСКИЙ ВЫВОД:</strong> Избегайте операций удаления или присваивания срезу, которые изменяют длину, в критических к производительности циклах.
+                </p>
+            </div>
+        </section>
+
+
+        <section id="divergence" class="mb-12">
+            <h2 class="text-2xl font-bold mb-4 text-blue-400">Критическая Дивергенция: Python vs. NumPy/Pandas</h2>
+            <div class="card border-blue-500 rounded-xl p-6 shadow-lg">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Python Standard -->
+                    <div>
+                        <h3 class="text-xl font-semibold mb-2 text-blue-300">Стандартный Python (List)</h3>
+                        <p class="text-sm mb-3">Срез <code class="text-purple-400">L[i:j]</code> всегда создает:</p>
+                        <div class="p-3 bg-purple-900 bg-opacity-30 rounded-lg">
+                            <strong class="text-yellow-400">SHALLOW COPY (Копия Ссылок)</strong>
+                            <p class="text-xs mt-1 text-gray-400">Новый контейнер, новые ссылки. Изменение структуры контейнера не влияет на оригинал.</p>
+                        </div>
+                    </div>
+                    <!-- NumPy / Pandas -->
+                    <div>
+                        <h3 class="text-xl font-semibold mb-2 text-blue-300">Научные Вычисления (NumPy/Pandas)</h3>
+                        <p class="text-sm mb-3">Базовая индексация <code class="text-purple-400">arr[i:j]</code> обычно создает:</p>
+                        <div class="p-3 bg-blue-900 bg-opacity-30 rounded-lg">
+                            <strong class="text-yellow-400">VIEW (Представление)</strong>
+                            <p class="text-xs mt-1 text-gray-400">Новый объект, который <strong class="text-red-400">использует тот же буфер данных в памяти</strong>. Изменение View <strong class="text-red-400">НЕМЕДЛЕННО</strong> отражается на оригинале.</p>
+                            <p class="text-xs mt-2 text-red-300 font-bold">Правило Pandas: Всегда используйте единый индексатор (<code>df.loc[rows, cols] = value</code>), чтобы избежать ошибок (SettingWithCopyWarning).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="idiomatic" class="mb-12">
+            <h2 class="text-2xl font-bold mb-4 text-yellow-400">Идиоматическое Использование и Синтаксис</h2>
+            <div class="card border-yellow-500 rounded-xl p-6 shadow-lg">
+                <ul class="space-y-3 text-sm">
+                    <li>
+                        <strong class="text-yellow-300">Простое Копирование:</strong>
+                        <code>L[:]</code> (самый быстрый и idiomatic способ поверхностного копирования).
+                    </li>
+                    <li>
+                        <strong class="text-yellow-300">Реверсирование:</strong>
+                        <code>L[::-1]</code> (один из самых быстрых способов разворота последовательности).
+                    </li>
+                    <li>
+                        <strong class="text-yellow-300">"Грациозное" Поведение:</strong>
+                        Срезы <strong class="text-green-400">НЕ вызывают <code>IndexError</code></strong> при выходе за границы (<code>L[100:105]</code> вернет пустой список или усеченный срез).
+                    </li>
+                    <li>
+                        <strong class="text-yellow-300">Вставка (Zero-width slice):</strong>
+                        <code>L[i:i] = new_elements</code> — вставляет элементы, не удаляя существующих, позволяя списку изменить длину.
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <footer class="text-center mt-12 pt-6 border-t border-gray-800">
+            <p class="text-xs text-gray-500">Материал основан на экспертном архитектурном анализе CPython.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // Функция для симуляции получения "уникального ID объекта" для визуализации
+        function getObjectId(obj) {
+            // В реальном JS/браузере нельзя получить адрес памяти, но мы можем использовать уникальный ID для демонстрации
+            if (typeof obj === 'object' && obj !== null) {
+                if (!obj.__id) {
+                    // Используем уникальный UUID для имитации адреса памяти
+                    obj.__id = 'OBJ-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+                }
+                return obj.__id;
+            }
+            return 'N/A';
+        }
+
+        // Основная функция для демонстрации "Опасного среза"
+        function runShallowCopyDemo() {
+            const outputDiv = document.getElementById('shallowCopyOutput');
+            outputDiv.innerHTML = '<div class="text-center text-gray-500 mb-2">Запуск Python-подобной логики:</div>';
+
+            // 1. Начальная настройка: список с вложенным изменяемым объектом (другим списком)
+            let original = ["immutable_A", [10, 20], "immutable_C"];
+            let shallow_copy = original.slice(); // Эквивалент original[:]
+
+            const originalNestedId = getObjectId(original[1]);
+
+            // Отображение начального состояния
+            outputDiv.innerHTML += `<p class="text-sm text-gray-300">1. Оригинал: <code>${JSON.stringify(original)}</code></p>`;
+            outputDiv.innerHTML += `<p class="text-sm text-gray-300">2. Срез-Копия: <code>${JSON.stringify(shallow_copy)}</code></p>`;
+            outputDiv.innerHTML += `<p class="text-xs text-blue-400 mt-1">ID ВЛОЖЕННОГО объекта [1]: ${originalNestedId}</p>`;
+            outputDiv.innerHTML += `<p class="text-xs text-red-400 font-semibold mt-2">-> Операция: <code>shallow_copy[1][0] = 999</code></p>`;
+
+            // 3. Модификация ВЛОЖЕННОГО изменяемого объекта через копию
+            shallow_copy[1][0] = 999;
+
+            // 4. Отображение результата
+            outputDiv.innerHTML += `<div class="mt-3 p-3 bg-red-900 bg-opacity-30 rounded-lg border border-red-700">`;
+            outputDiv.innerHTML += `<p class="text-sm text-yellow-300 font-bold">Оригинал ПОСЛЕ: <code>${JSON.stringify(original)}</code></p>`;
+            outputDiv.innerHTML += `<p class="text-sm text-yellow-300 font-bold">Срез-Копия ПОСЛЕ: <code>${JSON.stringify(shallow_copy)}</code></p>`;
+            outputDiv.innerHTML += `<p class="text-xs text-red-300 mt-2">ВЫВОД: Изменился и Оригинал! <br><strong>Контейнер</strong> скопирован, но <strong>вложенные объекты</strong> разделяют одну ссылку.</p>`;
+            outputDiv.innerHTML += `</div>`;
+        }
+
+        // Запустить демо при загрузке, чтобы показать начальное состояние
+        document.addEventListener('DOMContentLoaded', () => {
+             // Инициализация при загрузке
+             document.getElementById('shallowCopyOutput').innerHTML = '<p class="text-center text-gray-500">Нажмите кнопку для запуска демонстрации.</p>';
+        });
+
+    </script>
+</body>
+</html>

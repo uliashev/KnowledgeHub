@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивное руководство по Dataclass в Python</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        pre[class*="language-"] {
+            font-family: 'JetBrains Mono', monospace;
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+
+        .tab-button.active {
+            border-color: #3b82f6;
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .sidebar-link.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .quiz-option.selected {
+            background-color: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .quiz-option.correct {
+            background-color: #22c55e;
+            color: white;
+            border-color: #22c55e;
+        }
+
+        .quiz-option.incorrect {
+            background-color: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="w-64 h-screen sticky top-0 bg-white dark:bg-gray-800 shadow-lg p-4 overflow-y-auto hidden lg:block">
+            <h2 class="text-xl font-bold mb-4 text-blue-600 dark:text-blue-400">Навигация</h2>
+            <nav id="sidebar-nav">
+                <ul class="space-y-2">
+                    <!-- Navigation links will be populated by JS -->
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 sm:p-6 md:p-10">
+            <div class="max-w-4xl mx-auto">
+                <header class="text-center mb-12">
+                    <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-900 dark:text-white">Интерактивное руководство по <span class="text-blue-600 dark:text-blue-400">Dataclass</span></h1>
+                    <p class="mt-4 text-lg text-gray-600 dark:text-gray-400">Визуальное исследование `dataclasses` в Python для более глубокого понимания.</p>
+                </header>
+
+                <!-- Section: Introduction -->
+                <section id="introduction" class="mb-16 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+                    <h2 class="text-3xl font-bold mb-4">1. Проблема шаблонного кода</h2>
+                    <p class="mb-6">До Python 3.7 создание классов для хранения данных требовало написания большого количества повторяющегося ("шаблонного") кода. Давайте сравним.</p>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2">Обычный класс</h3>
+                            <pre><code class="language-python"># 11 строк кода
+class Point:
+    def __init__(self, x: int, y: int):
+        self.x = x
+        self.y = y
+
+    def __repr__(self):
+        return f"Point(x={self.x}, y={self.y})"
+
+    def __eq__(self, other):
+        if not isinstance(other, Point):
+            return NotImplemented
+        return self.x == other.x and self.y == other.y</code></pre>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2 text-blue-600 dark:text-blue-400">С Dataclass</h3>
+                            <pre><code class="language-python"># 4 строки кода
+from dataclasses import dataclass
+
+@dataclass
+class Point:
+    x: int
+    y: int</code></pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: Basics -->
+                <section id="basics" class="mb-16 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+                    <h2 class="text-3xl font-bold mb-4">2. Основы использования</h2>
+                    <p class="mb-6">Декоратор <code class="bg-gray-200 dark:bg-gray-700 rounded px-1 text-sm">@dataclass</code> автоматически генерирует ключевые "dunder" методы на основе аннотаций типов.</p>
+                    <pre><code class="language-python">from dataclasses import dataclass
+
+@dataclass
+class Position:
+    name: str
+    lon: float
+    lat: float
+
+pos = Position('Oslo', 10.8, 59.9)
+print(pos)
+# Вывод: Position(name='Oslo', lon=10.8, lat=59.9)
+
+pos1 = Position('Oslo', 10.8, 59.9)
+pos2 = Position('Oslo', 10.8, 59.9)
+print(pos1 == pos2)
+# Вывод: True
+                    </code></pre>
+                    <div class="mt-6">
+                        <h3 class="font-semibold text-lg mb-2">Что генерируется "под капотом"?</h3>
+                        <div id="generated-methods-tabs" class="flex space-x-2 border-b border-gray-300 dark:border-gray-600 mb-4">
+                           <button data-target="init-code" class="tab-button py-2 px-4 border-b-2 border-transparent active">__init__</button>
+                           <button data-target="repr-code" class="tab-button py-2 px-4 border-b-2 border-transparent">__repr__</button>
+                           <button data-target="eq-code" class="tab-button py-2 px-4 border-b-2 border-transparent">__eq__</button>
+                        </div>
+                        <div id="generated-methods-content">
+                            <div id="init-code">
+                                <pre><code class="language-python">def __init__(self, name: str, lon: float, lat: float):
+    self.name = name
+    self.lon = lon
+    self.lat = lat</code></pre>
+                            </div>
+                            <div id="repr-code" class="hidden">
+                                 <pre><code class="language-python">def __repr__(self):
+    return f"Position(name='{self.name}', lon={self.lon}, lat={self.lat})"</code></pre>
+                            </div>
+                             <div id="eq-code" class="hidden">
+                                 <pre><code class="language-python">def __eq__(self, other):
+    if not isinstance(other, Position):
+        return NotImplemented
+    return (self.name == other.name and
+            self.lon == other.lon and
+            self.lat == other.lat)</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: Decorator Playground -->
+                <section id="playground" class="mb-16 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+                    <h2 class="text-3xl font-bold mb-4">3. Песочница декоратора <code class="text-2xl">@dataclass</code></h2>
+                    <p class="mb-6">Настройте поведение дата-класса с помощью параметров декоратора. Посмотрите, как меняется код и его выполнение.</p>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2">Параметры</h3>
+                            <div id="dataclass-options" class="space-y-3">
+                                <label class="flex items-center"><input type="checkbox" data-param="init" checked class="h-4 w-4 rounded mr-2"> <code class="text-sm">init=True</code></label>
+                                <label class="flex items-center"><input type="checkbox" data-param="repr" checked class="h-4 w-4 rounded mr-2"> <code class="text-sm">repr=True</code></label>
+                                <label class="flex items-center"><input type="checkbox" data-param="eq" checked class="h-4 w-4 rounded mr-2"> <code class="text-sm">eq=True</code></label>
+                                <label class="flex items-center"><input type="checkbox" data-param="order" class="h-4 w-4 rounded mr-2"> <code class="text-sm">order=True</code></label>
+                                <label class="flex items-center"><input type="checkbox" data-param="frozen" class="h-4 w-4 rounded mr-2"> <code class="text-sm">frozen=True</code></label>
+                                <label class="flex items-center"><input type="checkbox" data-param="slots" class="h-4 w-4 rounded mr-2"> <code class="text-sm">slots=True</code> <span class="text-xs ml-1 text-gray-500">(Python 3.10+)</span></label>
+                             </div>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2">Результат</h3>
+                            <pre><code id="playground-code" class="language-python"># Code will update here
+                            </code></pre>
+                            <div class="mt-4 p-4 bg-gray-100 dark:bg-gray-700 rounded-md">
+                                <h4 class="font-semibold mb-2">Тестовый запуск:</h4>
+                                <pre class="bg-white dark:bg-gray-800 p-2 rounded"><code id="playground-output" class="language-bash"># Output will appear here
+                                </code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: Advanced -->
+                <section id="advanced" class="mb-16 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+                    <h2 class="text-3xl font-bold mb-4">4. Продвинутые возможности</h2>
+                    <div class="space-y-8">
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2">Настройка полей с <code class="bg-gray-200 dark:bg-gray-700 rounded px-1 text-sm">field()</code></h3>
+                            <p class="mb-4">Используйте <code class="bg-gray-200 dark:bg-gray-700 rounded px-1 text-sm">default_factory</code> для изменяемых типов, чтобы избежать неожиданного поведения.</p>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="border border-red-500 p-4 rounded-lg">
+                                    <h4 class="font-bold text-red-500">Неправильно ❌</h4>
+                                    <pre><code class="language-python">@dataclass
+class BuggyTeam:
+    name: str
+    members: list = [] # WRONG!
+</code></pre>
+                                    <button id="buggy-add" class="mt-2 w-full text-white bg-red-600 hover:bg-red-700 font-medium rounded-lg text-sm px-5 py-2.5">Добавить участника</button>
+                                    <pre class="mt-2 h-24 overflow-auto bg-gray-100 dark:bg-gray-700 rounded p-2"><code id="buggy-output"></code></pre>
+                                </div>
+                                <div class="border border-green-500 p-4 rounded-lg">
+                                     <h4 class="font-bold text-green-500">Правильно ✅</h4>
+                                     <pre><code class="language-python">from dataclasses import field
+
+@dataclass
+class Team:
+    name: str
+    members: list = field(default_factory=list)
+</code></pre>
+                                     <button id="correct-add" class="mt-2 w-full text-white bg-green-600 hover:bg-green-700 font-medium rounded-lg text-sm px-5 py-2.5">Добавить участника</button>
+                                     <pre class="mt-2 h-24 overflow-auto bg-gray-100 dark:bg-gray-700 rounded p-2"><code id="correct-output"></code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2">Логика после инициализации с <code class="bg-gray-200 dark:bg-gray-700 rounded px-1 text-sm">__post_init__</code></h3>
+                            <p class="mb-4">Выполняйте валидацию или создавайте вычисляемые поля.</p>
+                            <pre><code class="language-python">from dataclasses import dataclass, field
+import datetime
+
+@dataclass
+class Person:
+    name: str
+    birth_year: int
+    age: int = field(init=False) # Not in constructor
+
+    def __post_init__(self):
+        # Called after __init__
+        if self.birth_year > datetime.date.today().year:
+            raise ValueError("Birth year cannot be in the future")
+        self.age = datetime.date.today().year - self.birth_year
+
+# Try it:
+try:
+    p = Person("John", 1990)
+    print(p)
+except ValueError as e:
+    print(e)
+
+# Вывод: Person(name='John', birth_year=1990, age=35)
+</code></pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: Inheritance -->
+                <section id="inheritance" class="mb-16 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+                    <h2 class="text-3xl font-bold mb-4">5. Наследование</h2>
+                    <p class="mb-4">Дата-классы поддерживают наследование, но есть важный нюанс с полями со значением по умолчанию.</p>
+                    <pre><code class="language-python">@dataclass
+class User:
+    user_id: int
+    name: str
+
+@dataclass
+class Employee(User):
+    department: str
+    employee_id: str
+
+# OK: Employee(user_id=1, name='Alice', department='IT', employee_id='E123')
+</code></pre>
+                    <p class="mt-4 mb-4 font-semibold text-red-500">Распространенная проблема:</p>
+                    <p class="mb-4">Поле без значения по умолчанию в дочернем классе не может следовать за полем со значением по умолчанию в родительском.</p>
+                    <pre><code class="language-python">@dataclass
+class Parent:
+    x: int = 10
+
+@dataclass
+class Child(Parent):
+    y: int # Field without a default value
+
+# This will raise a TypeError:
+# non-default argument 'y' follows default argument
+</code></pre>
+                </section>
+
+                <!-- Section: Ecosystem -->
+                <section id="ecosystem" class="mb-16 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+                    <h2 class="text-3xl font-bold mb-4">6. Место в экосистеме Python</h2>
+                    <p class="mb-6">Сравнение <code class="bg-gray-200 dark:bg-gray-700 rounded px-1 text-sm">dataclass</code> с другими популярными инструментами.</p>
+                     <div id="ecosystem-tabs" class="flex flex-wrap space-x-2 border-b border-gray-300 dark:border-gray-600 mb-4">
+                           <button data-target="eco-dataclass" class="tab-button py-2 px-4 border-b-2 border-transparent active">dataclass</button>
+                           <button data-target="eco-namedtuple" class="tab-button py-2 px-4 border-b-2 border-transparent">NamedTuple</button>
+                           <button data-target="eco-attrs" class="tab-button py-2 px-4 border-b-2 border-transparent">attrs</button>
+                           <button data-target="eco-pydantic" class="tab-button py-2 px-4 border-b-2 border-transparent">Pydantic</button>
+                        </div>
+                    <div id="ecosystem-content">
+                        <div id="eco-dataclass">
+                            <h3 class="text-xl font-bold mb-2">dataclass</h3>
+                            <p class="mb-4">Стандартная библиотека. Идеально для внутреннего использования в приложении, когда данные "доверенные".</p>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li><span class="font-semibold text-green-500">Плюсы:</span> Нет внешних зависимостей, простой и чистый синтаксис.</li>
+                                <li><span class="font-semibold text-red-500">Минусы:</span> Нет встроенной валидации или приведения типов.</li>
+                                <li><span class="font-semibold text-blue-500">Использовать когда:</span> Нужен простой контейнер для данных внутри вашего кода.</li>
+                            </ul>
+                        </div>
+                        <div id="eco-namedtuple" class="hidden">
+                            <h3 class="text-xl font-bold mb-2">typing.NamedTuple</h3>
+                            <p class="mb-4">Легковесный, неизменяемый, похож на кортеж. Минимальное потребление памяти.</p>
+                             <ul class="list-disc list-inside space-y-1">
+                                <li><span class="font-semibold text-green-500">Плюсы:</span> Очень эффективен по памяти, неизменяемый по своей природе.</li>
+                                <li><span class="font-semibold text-red-500">Минусы:</span> Ограниченное наследование, ведет себя как кортеж (что не всегда нужно).</li>
+                                <li><span class="font-semibold text-blue-500">Использовать когда:</span> Нужно вернуть несколько значений из функции или для простых неизменяемых структур данных.</li>
+                            </ul>
+                        </div>
+                        <div id="eco-attrs" class="hidden">
+                            <h3 class="text-xl font-bold mb-2">attrs</h3>
+                            <p class="mb-4">"Старший брат" dataclass. Больше гибкости и возможностей.</p>
+                             <ul class="list-disc list-inside space-y-1">
+                                <li><span class="font-semibold text-green-500">Плюсы:</span> Встроенные валидаторы и конвертеры, поддержка старых версий Python.</li>
+                                <li><span class="font-semibold text-red-500">Минусы:</span> Внешняя зависимость.</li>
+                                <li><span class="font-semibold text-blue-500">Использовать когда:</span> Возможностей dataclass недостаточно, нужна валидация/конвертация.</li>
+                            </ul>
+                        </div>
+                         <div id="eco-pydantic" class="hidden">
+                             <h3 class="text-xl font-bold mb-2">Pydantic</h3>
+                            <p class="mb-4">Король валидации данных. Работает с "недоверенными" данными из API, файлов и т.д.</p>
+                             <ul class="list-disc list-inside space-y-1">
+                                <li><span class="font-semibold text-green-500">Плюсы:</span> Строгая валидация, приведение типов, генерация JSON Schema, интеграция с FastAPI.</li>
+                                <li><span class="font-semibold text-red-500">Минусы:</span> Более "тяжелый", чем другие; внешняя зависимость.</li>
+                                <li><span class="font-semibold text-blue-500">Использовать когда:</span> Вы работаете с внешними данными (API, конфигурации) и надежность критически важна.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                 <!-- Section: Quiz -->
+                <section id="quiz" class="mb-16 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+                    <h2 class="text-3xl font-bold mb-4">7. Проверь себя</h2>
+                    <div id="quiz-container" class="space-y-6">
+                        <!-- Quiz questions will be populated by JS -->
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Tab functionality ---
+            function setupTabs(containerId) {
+                const tabContainer = document.getElementById(containerId);
+                if (!tabContainer) return;
+
+                const tabButtons = tabContainer.querySelectorAll('.tab-button');
+                const contentContainer = document.getElementById(containerId.replace('-tabs', '-content'));
+                if (!contentContainer) return;
+
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        tabButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+
+                        Array.from(contentContainer.children).forEach(content => {
+                            content.classList.add('hidden');
+                        });
+
+                        const targetId = button.dataset.target;
+                        const targetContent = document.getElementById(targetId);
+                        if(targetContent) {
+                            targetContent.classList.remove('hidden');
+                        }
+                    });
+                });
+            }
+
+            setupTabs('generated-methods-tabs');
+            setupTabs('ecosystem-tabs');
+
+            // --- Decorator Playground ---
+            const playgroundOptions = document.getElementById('dataclass-options');
+            const playgroundCode = document.getElementById('playground-code');
+            const playgroundOutput = document.getElementById('playground-output');
+
+            function updatePlayground() {
+                if (!playgroundOptions) return;
+
+                const params = Array.from(playgroundOptions.querySelectorAll('input[type="checkbox"]'))
+                    .map(input => ({ param: input.dataset.param, checked: input.checked }));
+
+                const activeParams = params
+                    .filter(p => (p.param === 'init' || p.param === 'repr' || p.param === 'eq') ? !p.checked : p.checked)
+                    .map(p => `${p.param}=${p.checked}`);
+
+                const decorator = `@dataclass${activeParams.length > 0 ? `(${activeParams.join(', ')})` : ''}`;
+
+                const isFrozen = params.find(p => p.param === 'frozen').checked;
+                const isOrdered = params.find(p => p.param === 'order').checked;
+                const useRepr = params.find(p => p.param === 'repr').checked;
+
+                let code = `${decorator}
+class Product:
+    name: str
+    price: float
+
+p1 = Product("Milk", 2.5)
+p2 = Product("Milk", 2.5)
+p3 = Product("Bread", 1.8)
+
+`;
+                let output = '';
+
+                if (useRepr) {
+                    code += `print(f"p1: {p1}")\n`;
+                    output += `p1: Product(name='Milk', price=2.5)\n`;
+                } else {
+                     code += `print(f"p1: {p1}")\n`;
+                     output += `p1: <__main__.Product object at ...>\n`;
+                }
+
+                code += `print(f"p1 == p2: {p1 == p2}")\n`;
+                output += `p1 == p2: ${params.find(p => p.param === 'eq').checked}\n`;
+
+                if (isOrdered) {
+                    code += `print(f"p3 < p1: {p3 < p1}")\n`;
+                    output += `p3 < p1: True\n`;
+                }
+
+                if (isFrozen) {
+                    code += `try:
+    p1.price = 3.0
+except Exception as e:
+    print(e.__class__.__name__)`;
+                    output += `FrozenInstanceError`;
+                } else {
+                    code += `p1.price = 3.0
+print(f"p1 after change: {p1}")`;
+                    if(useRepr) {
+                        output += `p1 after change: Product(name='Milk', price=3.0)`;
+                    } else {
+                        output += `p1 after change: <__main__.Product object at ...>`;
+                    }
+                }
+
+                playgroundCode.innerHTML = code;
+                playgroundOutput.innerHTML = output;
+                Prism.highlightAll();
+            }
+
+            if (playgroundOptions) {
+                playgroundOptions.addEventListener('change', updatePlayground);
+                updatePlayground();
+            }
+
+            // --- field() default_factory demo ---
+            const buggyAdd = document.getElementById('buggy-add');
+            const correctAdd = document.getElementById('correct-add');
+            const buggyOutput = document.getElementById('buggy-output');
+            const correctOutput = document.getElementById('correct-output');
+
+            if (buggyAdd) {
+                // Simulating Python's shared list issue
+                const shared_list = [];
+                const buggy_team1_members = shared_list;
+                const buggy_team2_members = shared_list;
+                let buggy_counter = 0;
+
+                buggyAdd.addEventListener('click', () => {
+                    buggy_counter++;
+                    buggy_team1_members.push(`member${buggy_counter}`);
+                    buggyOutput.textContent = `team1.members: ${JSON.stringify(buggy_team1_members)}\nteam2.members: ${JSON.stringify(buggy_team2_members)}`;
+                });
+                buggyOutput.textContent = `team1.members: []\nteam2.members: []`;
+
+                // Correct implementation
+                const correct_team1_members = [];
+                const correct_team2_members = [];
+                 let correct_counter = 0;
+                 correctAdd.addEventListener('click', () => {
+                    correct_counter++;
+                    // Add to a random team to show they are independent
+                    if(Math.random() > 0.5) {
+                        correct_team1_members.push(`member${correct_counter}`);
+                    } else {
+                        correct_team2_members.push(`member${correct_counter}`);
+                    }
+                    correctOutput.textContent = `team1.members: ${JSON.stringify(correct_team1_members)}\nteam2.members: ${JSON.stringify(correct_team2_members)}`;
+                });
+                correctOutput.textContent = `team1.members: []\nteam2.members: []`;
+            }
+
+            // --- Sidebar Navigation ---
+            const sections = document.querySelectorAll('section');
+            const sidebarNav = document.getElementById('sidebar-nav')?.querySelector('ul');
+
+            if (sidebarNav) {
+                sections.forEach((section, index) => {
+                    const title = section.querySelector('h2').textContent;
+                    const li = document.createElement('li');
+                    const a = document.createElement('a');
+                    a.href = `#${section.id}`;
+                    a.textContent = title;
+                    a.className = 'sidebar-link block py-2 px-3 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors';
+                    li.appendChild(a);
+                    sidebarNav.appendChild(li);
+                });
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        const id = entry.target.getAttribute('id');
+                        const link = sidebarNav.querySelector(`a[href="#${id}"]`);
+                        if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
+                            sidebarNav.querySelectorAll('a').forEach(l => l.classList.remove('active'));
+                            link.classList.add('active');
+                        }
+                    });
+                }, { threshold: 0.5 });
+
+                sections.forEach(section => observer.observe(section));
+            }
+
+            // --- Quiz ---
+            const quizContainer = document.getElementById('quiz-container');
+            const quizData = [
+                {
+                    question: "Как правильно задать пустой список в качестве значения по умолчанию для поля дата-класса?",
+                    options: [
+                        "members: list = []",
+                        "members: list = field(default=[])",
+                        "members: list = field(default_factory=list)"
+                    ],
+                    answer: "members: list = field(default_factory=list)"
+                },
+                {
+                    question: "Какой параметр @dataclass делает экземпляры класса неизменяемыми?",
+                    options: [
+                        "frozen=True",
+                        "immutable=True",
+                        "order=True"
+                    ],
+                    answer: "frozen=True"
+                },
+                {
+                    question: "Какой метод вызывается сразу после `__init__` и используется для валидации или вычисляемых полей?",
+                    options: [
+                        "__after_init__",
+                        "__post_init__",
+                        "__validate__"
+                    ],
+                    answer: "__post_init__"
+                },
+                {
+                    question: "Какую библиотеку стоит выбрать для работы с внешними API, где требуется строгая валидация данных?",
+                    options: [
+                        "dataclasses",
+                        "attrs",
+                        "Pydantic"
+                    ],
+                    answer: "Pydantic"
+                }
+            ];
+
+            if (quizContainer) {
+                quizData.forEach((q, index) => {
+                    const questionEl = document.createElement('div');
+                    questionEl.className = 'quiz-question';
+
+                    const questionText = document.createElement('p');
+                    questionText.className = 'font-semibold mb-3';
+                    questionText.textContent = `${index + 1}. ${q.question}`;
+                    questionEl.appendChild(questionText);
+
+                    const optionsContainer = document.createElement('div');
+                    optionsContainer.className = 'space-y-2';
+
+                    q.options.forEach(optionText => {
+                        const optionButton = document.createElement('button');
+                        optionButton.className = 'quiz-option block w-full text-left p-3 border-2 border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors';
+                        optionButton.textContent = optionText;
+
+                        optionButton.addEventListener('click', () => {
+                            const parent = optionButton.parentElement;
+                            parent.querySelectorAll('.quiz-option').forEach(btn => {
+                                btn.classList.remove('selected');
+                                btn.disabled = true;
+                                if (btn.textContent === q.answer) {
+                                    btn.classList.add('correct');
+                                }
+                            });
+
+                            optionButton.classList.add('selected');
+                            if (optionText !== q.answer) {
+                                optionButton.classList.add('incorrect');
+                            }
+                        });
+
+                        optionsContainer.appendChild(optionButton);
+                    });
+                    questionEl.appendChild(optionsContainer);
+                    quizContainer.appendChild(questionEl);
+                });
+            }
+
+        });
+    </script>
+</body>
+</html>
