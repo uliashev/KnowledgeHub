@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный конспект по REST API</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+        .content-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            border: 1px solid #e2e8f0;
+        }
+        .content-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .sidebar-link {
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-link.active, .sidebar-link:hover {
+            background-color: #e0e7ff; /* Lighter indigo */
+            color: #3730a3; /* Indigo */
+            border-left-color: #4f46e5; /* Indigo */
+        }
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+        .table-custom {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table-custom th, .table-custom td {
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            text-align: left;
+        }
+        .table-custom th {
+            background-color: #f8fafc;
+        }
+        .table-custom tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .code-block {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .icon-circle {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .accordion-header {
+            cursor: pointer;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 bg-white shadow-lg fixed top-0 left-0 h-full overflow-y-auto transition-transform duration-300 ease-in-out transform -translate-x-full md:translate-x-0">
+            <div class="p-6">
+                <h2 class="text-2xl font-bold text-indigo-700">REST API: Конспект</h2>
+                <p class="text-sm text-slate-500 mt-1">Глубокое Понимание</p>
+            </div>
+            <nav class="mt-4 px-2">
+                <h3 class="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Разделы</h3>
+                <a href="#introduction" class="sidebar-link block font-medium py-2 px-4 rounded-md">Введение</a>
+
+                <a href="#principles" class="sidebar-link block font-medium py-2 px-4 rounded-md mt-2">I. Фундаментальные Принципы</a>
+                <div class="ml-4 text-sm">
+                    <a href="#principles-resources" class="sidebar-link block py-1.5 px-4 rounded-md">Ресурсы и URI</a>
+                    <a href="#principles-methods" class="sidebar-link block py-1.5 px-4 rounded-md">HTTP Методы</a>
+                    <a href="#principles-statelessness" class="sidebar-link block py-1.5 px-4 rounded-md">Безсостояние</a>
+                    <a href="#principles-uniform" class="sidebar-link block py-1.5 px-4 rounded-md">Единообразный Интерфейс</a>
+                    <a href="#principles-hateoas" class="sidebar-link block py-1.5 px-4 rounded-md">HATEOAS</a>
+                </div>
+
+                <a href="#patterns" class="sidebar-link block font-medium py-2 px-4 rounded-md mt-2">II. Продвинутые Шаблоны</a>
+                 <div class="ml-4 text-sm">
+                    <a href="#patterns-collections" class="sidebar-link block py-1.5 px-4 rounded-md">Работа с коллекциями</a>
+                    <a href="#patterns-partial" class="sidebar-link block py-1.5 px-4 rounded-md">Частичные ответы</a>
+                    <a href="#patterns-errors" class="sidebar-link block py-1.5 px-4 rounded-md">Обработка ошибок</a>
+                    <a href="#patterns-versioning" class="sidebar-link block py-1.5 px-4 rounded-md">Версионирование</a>
+                </div>
+
+                <a href="#security" class="sidebar-link block font-medium py-2 px-4 rounded-md mt-2">III. Безопасность</a>
+                 <div class="ml-4 text-sm">
+                    <a href="#security-auth" class="sidebar-link block py-1.5 px-4 rounded-md">Аутентификация</a>
+                    <a href="#security-authz" class="sidebar-link block py-1.5 px-4 rounded-md">Авторизация</a>
+                    <a href="#security-owasp" class="sidebar-link block py-1.5 px-4 rounded-md">OWASP Top 10</a>
+                </div>
+
+                <a href="#performance" class="sidebar-link block font-medium py-2 px-4 rounded-md mt-2">IV. Производительность</a>
+                 <div class="ml-4 text-sm">
+                    <a href="#performance-caching" class="sidebar-link block py-1.5 px-4 rounded-md">Кэширование</a>
+                    <a href="#performance-balancing" class="sidebar-link block py-1.5 px-4 rounded-md">Балансировка</a>
+                    <a href="#performance-compression" class="sidebar-link block py-1.5 px-4 rounded-md">Сжатие</a>
+                    <a href="#performance-rate-limiting" class="sidebar-link block py-1.5 px-4 rounded-md">Rate Limiting</a>
+                </div>
+
+                <a href="#testing" class="sidebar-link block font-medium py-2 px-4 rounded-md mt-2">V. Тестирование</a>
+                 <div class="ml-4 text-sm">
+                    <a href="#testing-types" class="sidebar-link block py-1.5 px-4 rounded-md">Виды тестов</a>
+                </div>
+
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 md:ml-64 p-4 sm:p-6 lg:p-8">
+             <button id="menu-toggle" class="md:hidden fixed top-4 left-4 z-20 bg-white p-2 rounded-md shadow-md">
+                <i class="fas fa-bars text-indigo-700"></i>
+            </button>
+            <header id="introduction" class="mb-12">
+                <h1 class="text-4xl font-bold text-slate-900">Глубокое Понимание REST API</h1>
+                <p class="mt-4 text-lg text-slate-600">Интерактивный конспект для опытного разработчика, охватывающий ключевые аспекты проектирования, безопасности, производительности и тестирования RESTful API.</p>
+            </header>
+
+            <!-- Section: Fundamental Principles -->
+            <section id="principles" class="mb-12">
+                <h2 class="text-3xl font-bold mb-6 border-b-2 border-indigo-200 pb-2">I. Фундаментальные Принципы REST</h2>
+
+                <div id="principles-resources" class="content-card p-6 mb-8">
+                    <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-indigo-100 text-indigo-600"><i class="fas fa-sitemap fa-lg"></i></div>
+                        <div>
+                            <h3 class="text-2xl font-semibold mb-2">Ресурсы, Коллекции и URI</h3>
+                            <p class="text-slate-600 mb-4">В основе REST лежит концепция ресурса — любой именуемой сущности. URI (Uniform Resource Identifier) служит для уникальной идентификации этих ресурсов.</p>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                    <h4 class="font-semibold text-slate-700 mb-2">Лучшие практики проектирования URI:</h4>
+                                    <ul class="list-disc list-inside text-sm space-y-2">
+                                        <li><span class="font-bold">Существительные, не глаголы:</span> <code>/users</code> вместо <code>/getUsers</code></li>
+                                        <li><span class="font-bold">Множественное число для коллекций:</span> <code>/products</code></li>
+                                        <li><span class="font-bold">Логичная иерархия:</span> <code>/customers/123/orders</code></li>
+                                        <li><span class="font-bold">Абстракция от БД:</span> Моделируйте бизнес-сущности, а не таблицы.</li>
+                                        <li><span class="font-bold">Без чувствительных данных:</span> Никогда не включайте токены или пароли в URL.</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                     <h4 class="font-semibold text-slate-700 mb-2">Пример иерархии:</h4>
+                                     <div class="code-block text-sm">
+                                         <span class="text-green-400">GET</span> /users <span class="text-slate-400"># Коллекция всех пользователей</span><br>
+                                         <span class="text-green-400">GET</span> /users/42 <span class="text-slate-400"># Конкретный пользователь с ID=42</span><br>
+                                         <span class="text-blue-400">POST</span> /users <span class="text-slate-400"># Создание нового пользователя</span><br><br>
+                                         <span class="text-green-400">GET</span> /users/42/orders <span class="text-slate-400"># Все заказы пользователя 42</span><br>
+                                         <span class="text-green-400">GET</span> /users/42/orders/5 <span class="text-slate-400"># Заказ 5 пользователя 42</span>
+                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="principles-methods" class="content-card p-6 mb-8">
+                    <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-green-100 text-green-600"><i class="fas fa-hand-pointer fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">HTTP Методы и Идемпотентность</h3>
+                            <p class="text-slate-600 mb-4">HTTP-методы определяют действие над ресурсом. <span class="font-bold">Идемпотентность</span> — свойство операции, при котором повторное выполнение дает тот же результат, что и однократное. Это критично для надежности API в распределенных системах.</p>
+                            <div class="overflow-x-auto">
+                                <table class="table-custom text-sm">
+                                    <thead><tr><th>Метод</th><th>Идемпотентность</th><th>Действие</th><th>Последствия для клиента</th></tr></thead>
+                                    <tbody>
+                                        <tr><td><span class="font-mono font-bold text-green-600">GET</span></td><td><span class="tag bg-green-100 text-green-800">Да</span></td><td>Получение данных</td><td>Безопасно повторять.</td></tr>
+                                        <tr><td><span class="font-mono font-bold text-blue-600">POST</span></td><td><span class="tag bg-red-100 text-red-800">Нет</span></td><td>Создание ресурса</td><td>Повторный вызов создаст дубликаты.</td></tr>
+                                        <tr><td><span class="font-mono font-bold text-orange-600">PUT</span></td><td><span class="tag bg-green-100 text-green-800">Да</span></td><td>Полное обновление/создание</td><td>Безопасно повторять, результат будет одинаков.</td></tr>
+                                        <tr><td><span class="font-mono font-bold text-red-600">DELETE</span></td><td><span class="tag bg-green-100 text-green-800">Да</span></td><td>Удаление ресурса</td><td>Безопасно повторять.</td></tr>
+                                        <tr><td><span class="font-mono font-bold text-purple-600">PATCH</span></td><td><span class="tag bg-red-100 text-red-800">Нет</span></td><td>Частичное обновление</td><td>Повторный вызов может дать разный результат.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="principles-statelessness" class="content-card p-6 mb-8">
+                     <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-sky-100 text-sky-600"><i class="fas fa-server fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">Безсостояние (Statelessness)</h3>
+                            <p class="text-slate-600 mb-4">Каждый запрос от клиента должен содержать всю необходимую информацию для его обработки. Сервер не хранит контекст сессии между запросами. Состояние хранится либо на клиенте (например, в JWT), либо во внешней системе (БД, кэш).</p>
+                             <div class="overflow-x-auto">
+                                <table class="table-custom text-sm">
+                                     <thead><tr><th>Характеристика</th><th>Stateful (С состоянием)</th><th>Stateless (Без состояния)</th></tr></thead>
+                                     <tbody>
+                                         <tr><td>Масштабируемость</td><td>Ограничена</td><td class="bg-green-50">Высокая</td></tr>
+                                         <tr><td>Отказоустойчивость</td><td>Ниже</td><td class="bg-green-50">Выше</td></tr>
+                                         <tr><td>Сложность сервера</td><td>Выше (управление сессиями)</td><td class="bg-green-50">Ниже (обработка изолированных запросов)</td></tr>
+                                         <tr><td>Балансировка нагрузки</td><td>Требует "прилипания" сессий</td><td class="bg-green-50">Любая стратегия</td></tr>
+                                         <tr><td>Избыточность данных</td><td>Ниже</td><td class="bg-red-50">Выше (контекст в каждом запросе)</td></tr>
+                                     </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="principles-uniform" class="content-card p-6 mb-8">
+                     <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-yellow-100 text-yellow-600"><i class="fas fa-universal-access fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">Единообразный Интерфейс</h3>
+                            <p class="text-slate-600 mb-4">Ключевое ограничение REST, обеспечивающее слабую связанность клиента и сервера. API становится предсказуемым и простым для понимания.</p>
+                             <ul class="list-disc list-inside space-y-2">
+                                 <li><span class="font-semibold">Идентификация ресурсов через URL:</span> Каждый ресурс имеет уникальный адрес.</li>
+                                 <li><span class="font-semibold">Манипуляция через представления:</span> Клиент работает с представлениями ресурса (JSON, XML), а не с самим ресурсом.</li>
+                                 <li><span class="font-semibold">Самоописывающие сообщения:</span> Заголовки (<code>Accept</code>, <code>Content-Type</code>) несут всю необходимую мета-информацию.</li>
+                                 <li><span class="font-semibold">HATEOAS:</span> Гипермедиа как движок состояния приложения.</li>
+                             </ul>
+                        </div>
+                    </div>
+                </div>
+
+                 <div id="principles-hateoas" class="content-card p-6 mb-8">
+                     <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-rose-100 text-rose-600"><i class="fas fa-link fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">HATEOAS</h3>
+                            <p class="text-slate-600 mb-4"><span class="font-bold">Hypermedia as the Engine of Application State</span> — наиболее зрелый уровень REST. Ответы сервера содержат ссылки на возможные следующие действия, позволяя клиенту динамически навигировать по API без жестко закодированных URL.</p>
+                            <h4 class="font-semibold mb-2 mt-4">Пример ответа для заказа:</h4>
+                            <div class="code-block text-sm">
+{
+  "orderId": 123,
+  "status": "processing",
+  "total": 50.00,
+  "_links": {
+    "self": { "href": "/orders/123" },
+    "customer": { "href": "/customers/42" },
+    "actions": [
+      {
+        "name": "cancel",
+        "method": "POST",
+        "href": "/orders/123/cancel"
+      },
+      {
+        "name": "update",
+        "method": "PUT",
+        "href": "/orders/123"
+      }
+    ]
+  }
+}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Section: Advanced Patterns -->
+            <section id="patterns" class="mb-12">
+                <h2 class="text-3xl font-bold mb-6 border-b-2 border-teal-200 pb-2">II. Продвинутые Шаблоны Проектирования</h2>
+
+                <div id="patterns-collections" class="content-card p-6 mb-8">
+                    <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-teal-100 text-teal-600"><i class="fas fa-filter fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">Эффективная работа с коллекциями</h3>
+                            <p class="text-slate-600 mb-4">Для управления большими наборами данных необходимо предоставлять клиентам инструменты для их контроля.</p>
+                             <div class="grid md:grid-cols-3 gap-4 text-sm">
+                                 <div class="bg-slate-50 p-4 rounded-lg">
+                                     <h4 class="font-bold mb-2">Пагинация</h4>
+                                     <p>Разбиение данных на страницы.</p>
+                                     <p class="font-mono mt-2 text-indigo-600">GET /products?page=2&pagesize=50</p>
+                                 </div>
+                                 <div class="bg-slate-50 p-4 rounded-lg">
+                                     <h4 class="font-bold mb-2">Фильтрация</h4>
+                                     <p>Выборка данных по критериям.</p>
+                                     <p class="font-mono mt-2 text-indigo-600">GET /products?status=active&price=lt:100</p>
+                                 </div>
+                                  <div class="bg-slate-50 p-4 rounded-lg">
+                                     <h4 class="font-bold mb-2">Сортировка</h4>
+                                     <p>Упорядочивание результатов.</p>
+                                     <p class="font-mono mt-2 text-indigo-600">GET /products?sort=+name,-price</p>
+                                 </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="patterns-partial" class="content-card p-6 mb-8">
+                    <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-cyan-100 text-cyan-600"><i class="fas fa-columns fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">Частичные ответы (Partial Responses)</h3>
+                            <p class="text-slate-600 mb-4">Позволяют клиенту запрашивать только необходимые поля ресурса, решая проблему избыточной выборки (over-fetching). Это критично для мобильных клиентов и оптимизации трафика.</p>
+                             <div class="code-block text-sm">
+                                 <span class="text-green-400">GET</span> /users/42?fields=name,email,address(city)
+                                 <br><br>
+                                 <span class="text-slate-400">// Ответ будет содержать только поля name, email и вложенное поле city из address.</span>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                 <div id="patterns-errors" class="content-card p-6 mb-8">
+                    <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-orange-100 text-orange-600"><i class="fas fa-exclamation-triangle fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">Стандартизированная обработка ошибок (RFC 7807)</h3>
+                            <p class="text-slate-600 mb-4">Предоставляет структурированный, машиночитаемый формат для сообщений об ошибках, что упрощает отладку и автоматическую обработку на стороне клиента.</p>
+                             <div class="code-block text-sm">
+HTTP/1.1 403 Forbidden
+Content-Type: application/problem+json
+
+{
+  "type": "https://example.com/probs/insufficient-funds",
+  "title": "Insufficient Funds",
+  "status": 403,
+  "detail": "Account balance is 50.00, but transaction requires 100.00.",
+  "instance": "/transactions/12345"
+}
+                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="patterns-versioning" class="content-card p-6 mb-8">
+                     <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-purple-100 text-purple-600"><i class="fas fa-code-branch fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">Стратегии версионирования API</h3>
+                            <p class="text-slate-600 mb-4">Версионирование позволяет развивать API, не нарушая работу существующих клиентов. Выбор стратегии — важное архитектурное решение.</p>
+                             <div class="overflow-x-auto">
+                                <table class="table-custom text-sm">
+                                     <thead><tr><th>Стратегия</th><th>Пример</th><th>Плюсы</th><th>Минусы</th></tr></thead>
+                                     <tbody>
+                                         <tr><td><span class="font-bold">В пути URI</span></td><td class="font-mono">/v1/users</td><td>Просто, наглядно</td><td>Нарушает REST-принципы</td></tr>
+                                         <tr><td><span class="font-bold">В заголовке</span></td><td class="font-mono">X-API-Version: 2</td><td>Чистые URI, кэшируемость</td><td>Сложнее для клиента</td></tr>
+                                         <tr><td><span class="font-bold">Через Media Type</span></td><td class="font-mono">Accept: ...api-v2+json</td><td>Соответствует REST</td><td>Самый сложный</td></tr>
+                                     </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Section: Security -->
+            <section id="security" class="mb-12">
+                <h2 class="text-3xl font-bold mb-6 border-b-2 border-red-200 pb-2">III. Безопасность</h2>
+
+                <div id="security-auth" class="content-card p-6 mb-8">
+                    <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-red-100 text-red-600"><i class="fas fa-user-shield fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">Методы аутентификации</h3>
+                            <p class="text-slate-600 mb-4">Аутентификация — это процесс проверки личности пользователя. Выбор метода зависит от сценария использования.</p>
+                             <div class="grid md:grid-cols-2 gap-4 text-sm">
+                                 <div class="bg-slate-50 p-4 rounded-lg">
+                                     <h4 class="font-bold mb-2">OAuth 2.0 / OpenID Connect</h4>
+                                     <p>Фреймворк для делегированной авторизации. Идеален для сторонних интеграций (вход через Google/Github) и SSO.</p>
+                                 </div>
+                                 <div class="bg-slate-50 p-4 rounded-lg">
+                                     <h4 class="font-bold mb-2">JWT (JSON Web Tokens)</h4>
+                                     <p>Самодостаточные безсостоятельные токены. Отлично подходят для микросервисов и распределенных систем.</p>
+                                 </div>
+                                 <div class="bg-slate-50 p-4 rounded-lg">
+                                     <h4 class="font-bold mb-2">API Keys</h4>
+                                     <p>Простые секретные ключи. Используются для M2M-взаимодействия в контролируемой среде.</p>
+                                 </div>
+                                 <div class="bg-slate-50 p-4 rounded-lg">
+                                     <h4 class="font-bold text-red-700 mb-2">Обязательное правило</h4>
+                                     <p>Всегда используйте <span class="font-bold">TLS/HTTPS</span> для шифрования всего трафика API.</p>
+                                 </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="security-authz" class="content-card p-6 mb-8">
+                    <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-rose-100 text-rose-600"><i class="fas fa-key fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">Модели авторизации</h3>
+                            <p class="text-slate-600 mb-4">Авторизация определяет, что аутентифицированный пользователь может делать.</p>
+                             <div class="overflow-x-auto">
+                                <table class="table-custom text-sm">
+                                     <thead><tr><th>Модель</th><th>Принцип</th><th>Гибкость</th><th>Сложность</th></tr></thead>
+                                     <tbody>
+                                         <tr><td><span class="font-bold">RBAC</span> (Role-Based)</td><td>Доступ на основе предопределенных ролей (Админ, Пользователь)</td><td>Низкая</td><td>Низкая</td></tr>
+                                         <tr><td><span class="font-bold">ABAC</span> (Attribute-Based)</td><td>Доступ на основе атрибутов (пользователя, ресурса, среды)</td><td class="bg-green-50">Высокая</td><td>Высокая</td></tr>
+                                         <tr><td><span class="font-bold">Гибрид</span></td><td>Использовать RBAC для базового доступа и ABAC для гранулярного контроля.</td><td class="bg-green-50">Оптимальная</td><td>Умеренная</td></tr>
+                                     </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                 <div id="security-owasp" class="content-card p-6 mb-8">
+                     <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-zinc-100 text-zinc-600"><i class="fab fa-expeditedssl fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">OWASP API Security Top 10 (2023)</h3>
+                            <p class="text-slate-600 mb-4">Ключевые уязвимости API, о которых должен знать каждый разработчик. Нажмите на уязвимость, чтобы узнать больше.</p>
+                             <div id="owasp-accordion" class="space-y-2">
+                                <!-- Accordion items will be generated by JS -->
+                             </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Section: Performance -->
+            <section id="performance" class="mb-12">
+                <h2 class="text-3xl font-bold mb-6 border-b-2 border-blue-200 pb-2">IV. Оптимизация Производительности</h2>
+
+                 <div id="performance-caching" class="content-card p-6 mb-8">
+                     <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-blue-100 text-blue-600"><i class="fas fa-database fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">Стратегии кэширования</h3>
+                            <p class="text-slate-600 mb-4">Кэширование — одна из самых эффективных техник для снижения задержки. Используйте встроенные HTTP-механизмы и многоуровневые подходы.</p>
+                             <div class="grid md:grid-cols-2 gap-4">
+                                <div class="bg-slate-50 p-4 rounded-lg">
+                                    <h4 class="font-semibold mb-2">Заголовок <code>Cache-Control</code></h4>
+                                    <p class="text-sm">Управляет кэшированием на стороне клиента и прокси.</p>
+                                    <p class="font-mono mt-2 text-indigo-600">max-age, no-cache, public/private</p>
+                                </div>
+                                <div class="bg-slate-50 p-4 rounded-lg">
+                                    <h4 class="font-semibold mb-2">Заголовок <code>ETag</code></h4>
+                                    <p class="text-sm">"Отпечаток" версии ресурса. Позволяет избежать повторной загрузки неизмененных данных (сервер вернет <code>304 Not Modified</code>).</p>
+                                </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="performance-balancing" class="content-card p-6 mb-8">
+                     <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-sky-100 text-sky-600"><i class="fas fa-network-wired fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">Балансировка нагрузки</h3>
+                            <p class="text-slate-600 mb-4">Распределение входящих запросов по нескольким серверам для обеспечения масштабируемости и отказоустойчивости. Становится возможным благодаря безсостоятельной архитектуре REST.</p>
+                             <ul class="list-disc list-inside text-sm space-y-2">
+                                 <li><span class="font-semibold">Алгоритмы:</span> Round Robin, Least Connection, Geolocation-based.</li>
+                                 <li><span class="font-semibold">SSL Termination:</span> Снятие нагрузки по дешифрованию с серверов приложений.</li>
+                                 <li><span class="font-semibold">Health Checks:</span> Направление трафика только на "здоровые" экземпляры.</li>
+                             </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="performance-compression" class="content-card p-6 mb-8">
+                     <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-emerald-100 text-emerald-600"><i class="fas fa-compress-arrows-alt fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">HTTP-сжатие</h3>
+                            <p class="text-slate-600 mb-4">Уменьшает размер передаваемых данных, экономя трафик и ускоряя отклик. Клиент сообщает о поддержке через заголовок <code>Accept-Encoding</code>.</p>
+                             <div class="overflow-x-auto">
+                                <table class="table-custom text-sm">
+                                     <thead><tr><th>Алгоритм</th><th>Коэфф. сжатия</th><th>Скорость</th><th>Рекомендация</th></tr></thead>
+                                     <tbody>
+                                         <tr><td><span class="font-bold">Gzip</span></td><td>Хороший</td><td>Средняя</td><td>Для широкой совместимости.</td></tr>
+                                         <tr><td><span class="font-bold">Brotli (br)</span></td><td class="bg-green-50">Лучший</td><td class="bg-green-50">Высокая</td><td>Предпочтителен для JSON и текстовых данных.</td></tr>
+                                     </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="performance-rate-limiting" class="content-card p-6 mb-8">
+                     <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-amber-100 text-amber-600"><i class="fas fa-tachometer-alt fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">Ограничение скорости (Rate Limiting)</h3>
+                            <p class="text-slate-600 mb-4">Защищает API от злоупотреблений, DoS-атак и обеспечивает справедливое использование ресурсов.</p>
+                             <div class="overflow-x-auto">
+                                <table class="table-custom text-sm">
+                                     <thead><tr><th>Алгоритм</th><th>Принцип</th><th>Поведение при всплесках</th></tr></thead>
+                                     <tbody>
+                                         <tr><td><span class="font-bold">Token Bucket</span> (Ведро с токенами)</td><td>Запросы потребляют токены, которые пополняются с постоянной скоростью.</td><td class="bg-green-50">Гибкий, позволяет обрабатывать всплески.</td></tr>
+                                         <tr><td><span class="font-bold">Leaky Bucket</span> (Протекающее ведро)</td><td>Запросы обрабатываются с постоянной скоростью, избыток отбрасывается.</td><td>Менее гибкий, сглаживает трафик.</td></tr>
+                                     </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+             <!-- Section: Testing -->
+            <section id="testing" class="mb-12">
+                <h2 class="text-3xl font-bold mb-6 border-b-2 border-fuchsia-200 pb-2">V. Тестирование REST API</h2>
+
+                 <div id="testing-types" class="content-card p-6 mb-8">
+                     <div class="flex items-start gap-4">
+                        <div class="icon-circle bg-fuchsia-100 text-fuchsia-600"><i class="fas fa-vial fa-lg"></i></div>
+                        <div>
+                             <h3 class="text-2xl font-semibold mb-2">Уровни тестирования</h3>
+                            <p class="text-slate-600 mb-4">Всестороннее тестирование — ключ к созданию надежных API. Оно охватывает несколько уровней, каждый со своей целью.</p>
+                             <div class="space-y-4">
+                                 <div class="bg-slate-50 p-4 rounded-lg">
+                                     <h4 class="font-bold mb-1">Юнит-тестирование</h4>
+                                     <p class="text-sm">Проверка отдельных компонентов (контроллеров, сервисов) в изоляции с использованием моков. Паттерн: Arrange-Act-Assert.</p>
+                                 </div>
+                                  <div class="bg-slate-50 p-4 rounded-lg">
+                                     <h4 class="font-bold mb-1">Интеграционное тестирование</h4>
+                                     <p class="text-sm">Проверка взаимодействия между несколькими компонентами и внешними системами (например, БД).</p>
+                                 </div>
+                                  <div class="bg-slate-50 p-4 rounded-lg">
+                                     <h4 class="font-bold mb-1">Сквозное (End-to-End) тестирование</h4>
+                                     <p class="text-sm">Проверка полных бизнес-потоков (например, регистрация и покупка), имитируя реальные сценарии пользователя.</p>
+                                 </div>
+                                  <div class="bg-slate-50 p-4 rounded-lg">
+                                     <h4 class="font-bold mb-1">Нагрузочное тестирование</h4>
+                                     <p class="text-sm">Оценка производительности, надежности и масштабируемости API под нагрузкой (Stress, Spike, Soak тесты).</p>
+                                 </div>
+                                 <div class="bg-slate-50 p-4 rounded-lg">
+                                     <h4 class="font-bold mb-1">IAST (Интерактивное тестирование)</h4>
+                                     <p class="text-sm">"Серая коробка": агент внутри работающего приложения находит уязвимости безопасности в реальном времени.</p>
+                                 </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // OWASP Data
+            const owaspData = [
+                { title: 'API1:2023 Broken Object Level Authorization (BOLA)', content: 'Уязвимость: API не проверяет, имеет ли пользователь право доступа к конкретному объекту, позволяя получить доступ к чужим данным по ID. Предотвращение: Реализуйте проверки прав доступа для каждого запроса на стороне сервера.' },
+                { title: 'API2:2023 Broken Authentication', content: 'Уязвимость: Слабые механизмы аутентификации (например, отсутствие MFA, слабые пароли) позволяют злоумышленникам скомпрометировать учетные данные. Предотвращение: Внедряйте MFA, ограничение скорости для эндпоинтов аутентификации, безопасное управление сессиями.' },
+                { title: 'API3:2023 Broken Object Property Level Authorization (BOPA)', content: 'Уязвимость: Разрешение на изменение/просмотр только определенных полей объекта не проверяется должным образом. Предотвращение: Внедряйте детальную проверку прав на уровне свойств объекта.' },
+                { title: 'API4:2023 Unrestricted Resource Consumption', content: 'Уязвимость: Отсутствие ограничений на потребление ресурсов (CPU, память), что приводит к DoS-атакам. Предотвращение: Внедряйте Rate Limiting, квоты и таймауты.' },
+                { title: 'API5:2023 Broken Function Level Authorization', content: 'Уязвимость: Недостаточный контроль доступа к функциям, позволяющий обычным пользователям вызывать административные эндпоинты. Предотвращение: Четко разделяйте роли и проверяйте их на уровне каждой функции.' },
+                { title: 'API6:2023 Unrestricted Access to Sensitive Business Flows', content: 'Уязвимость: Возможность злоупотреблять бизнес-логикой (например, массово скупать товар по акции). Предотвращение: Анализируйте и защищайте бизнес-потоки от автоматизированных угроз.' },
+                { title: 'API7:2023 Server Side Request Forgery (SSRF)', content: 'Уязвимость: API заставляет сервер выполнять запросы к внутренним или внешним ресурсам от своего имени. Предотвращение: Валидируйте все URL, предоставляемые клиентом, и используйте списки разрешенных адресов.' },
+                { title: 'API8:2023 Security Misconfiguration', content: 'Уязвимость: Неправильные настройки безопасности (например, включенные отладочные эндпоинты, подробные сообщения об ошибках). Предотвращение: Проводите регулярные аудиты конфигурации, используйте автоматизированные сканеры.' },
+                { title: 'API9:2023 Improper Inventory Management', content: 'Уязвимость: Отсутствие учета всех версий API и их окружений ("теневые" API). Предотвращение: Ведите полную документацию и инвентаризацию всех эндпоинтов.' },
+                { title: 'API10:2023 Unsafe Consumption of APIs', content: 'Уязвимость: Небезопасная интеграция со сторонними API (недоверие к их данным, отсутствие валидации). Предотвращение: Относитесь к данным от сторонних API как к пользовательскому вводу — всегда валидируйте и санитайзируйте.' },
+            ];
+            const accordionContainer = document.getElementById('owasp-accordion');
+            owaspData.forEach((item, index) => {
+                const accordionItem = document.createElement('div');
+                accordionItem.className = 'border border-slate-200 rounded-lg overflow-hidden';
+                accordionItem.innerHTML = `
+                    <div class="accordion-header bg-slate-50 hover:bg-slate-100 p-4 flex justify-between items-center">
+                        <h4 class="font-semibold text-slate-700">${item.title}</h4>
+                        <i class="fas fa-chevron-down transition-transform duration-300"></i>
+                    </div>
+                    <div class="accordion-content">
+                        <p class="p-4 text-sm text-slate-600">${item.content}</p>
+                    </div>
+                `;
+                accordionContainer.appendChild(accordionItem);
+            });
+
+            // Accordion Logic
+            document.querySelectorAll('.accordion-header').forEach(header => {
+                header.addEventListener('click', () => {
+                    const content = header.nextElementSibling;
+                    const icon = header.querySelector('i');
+
+                    header.parentElement.parentElement.querySelectorAll('.accordion-content').forEach(c => {
+                       if (c !== content && c.style.maxHeight) {
+                           c.style.maxHeight = null;
+                           c.previousElementSibling.querySelector('i').classList.remove('rotate-180');
+                       }
+                    });
+
+                    if (content.style.maxHeight) {
+                        content.style.maxHeight = null;
+                        icon.classList.remove('rotate-180');
+                    } else {
+                        content.style.maxHeight = content.scrollHeight + "px";
+                        icon.classList.add('rotate-180');
+                    }
+                });
+            });
+
+            // Sidebar Toggle for Mobile
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menu-toggle');
+            const mainContent = document.querySelector('main');
+
+            menuToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                sidebar.classList.toggle('-translate-x-full');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+                    sidebar.classList.add('-translate-x-full');
+                }
+            });
+
+            // Active sidebar link on scroll
+            const sections = document.querySelectorAll('section, header[id]');
+            const navLinks = document.querySelectorAll('.sidebar-link');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.id;
+                        navLinks.forEach(link => {
+                           link.classList.remove('active');
+                           if (link.getAttribute('href').includes(id)) {
+                               link.classList.add('active');
+                           }
+                        });
+                    }
+                });
+            }, { rootMargin: "-30% 0px -70% 0px" });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+        });
+    </script>
+
+  <a href="./index.html" class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 rounded-full bg-blue-600 text-white px-4 py-2 shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" aria-label="Домой">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M4 10v10a1 1 0 001 1h4a1 1 0 001-1v-6h4v6a1 1 0 001 1h4a1 1 0 001-1V10" />
+    </svg>
+    <span class="hidden sm:inline">Домой</span>
+  </a>
+
+</body>
+</html>
