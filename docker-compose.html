@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивное руководство по Docker Compose</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827;
+            color: #d1d5db;
+        }
+        .section-title {
+            border-bottom: 2px solid #374151;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .card {
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+        }
+        .nav-link {
+            transition: all 0.2s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+        }
+        .nav-link.active, .nav-link:hover {
+            background-color: #374151;
+            color: #ffffff;
+        }
+        .tab-button {
+            transition: all 0.2s ease;
+        }
+        .tab-button.active {
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+        code {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #111827;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-size: 0.9em;
+        }
+        pre {
+            background-color: #111827;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            overflow-x: auto;
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: #374151;
+            color: #d1d5db;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        pre:hover .copy-btn {
+            opacity: 1;
+        }
+        .quiz-option {
+            transition: background-color 0.2s ease;
+        }
+        .quiz-option.correct {
+            background-color: #166534;
+            border-color: #22c55e;
+        }
+        .quiz-option.incorrect {
+            background-color: #991b1b;
+            border-color: #ef4444;
+        }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row min-h-screen">
+    <!-- Sidebar Navigation -->
+    <nav class="md:w-64 bg-gray-900 p-4 md:fixed md:h-full">
+        <h1 class="text-2xl font-bold text-white mb-6">Docker Compose</h1>
+        <ul class="space-y-2">
+            <li><a href="#section-1" class="nav-link block font-medium">1. Архитектура</a></li>
+            <li><a href="#section-2" class="nav-link block font-medium">2. Среда разработки</a></li>
+            <li><a href="#section-3" class="nav-link block font-medium">3. Оркестрация</a></li>
+            <li><a href="#section-4" class="nav-link block font-medium">4. Production</a></li>
+            <li><a href="#section-5" class="nav-link block font-medium">5. Оптимизация</a></li>
+            <li><a href="#section-quiz" class="nav-link block font-medium">Тест знаний</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 md:ml-64 p-6 md:p-10">
+
+        <!-- Section 1: Архитектура -->
+        <section id="section-1" class="mb-16">
+            <h2 class="section-title text-3xl font-bold text-white">Раздел 1: Архитектура современного приложения</h2>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Файл compose.yaml: архитектурный план</h3>
+                <p><code>compose.yaml</code> — это не просто скрипт, а декларативный, версионируемый план вашего приложения. Он описывает:</p>
+                <ul class="list-disc list-inside mt-2 space-y-1">
+                    <li><code>services</code>: Компоненты приложения (API, DB, UI). Имя сервиса = DNS-имя в сети.</li>
+                    <li><code>networks</code>: Изолированные сети для взаимодействия сервисов.</li>
+                    <li><code>volumes</code>: Механизмы для сохранения данных (state).</li>
+                    <li><code>configs</code> и <code>secrets</code>: Безопасное управление конфигурациями и секретами.</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-4">Определение сервисов: <code>build</code> vs <code>image</code></h3>
+                <p class="mb-4">Сервис может быть основан на готовом образе или собран из исходников.</p>
+                <div class="flex border-b border-gray-700 mb-4">
+                    <button class="tab-button py-2 px-4 border-b-2 border-transparent active" data-tab="build">Использовать `build`</button>
+                    <button class="tab-button py-2 px-4 border-b-2 border-transparent" data-tab="image">Использовать `image`</button>
+                </div>
+                <div id="tab-content">
+                    <div class="tab-pane active" data-tab-content="build">
+                        <p>Идеально для кастомных приложений. Позволяет использовать многостадийные сборки с разными <code>target</code> для <code>dev</code> и <code>prod</code>.</p>
+                        <pre><code class="language-yaml">
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: dev # dev-стадия для разработки
+                        </code></pre>
+                    </div>
+                    <div class="tab-pane hidden" data-tab-content="image">
+                        <p>Подходит для стандартных сервисов, таких как базы данных или кэш.</p>
+                        <pre><code class="language-yaml">
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+                        </code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Сетевая изоляция</h3>
+                <p>По умолчанию все сервисы в одной сети. Для безопасности создавайте кастомные сети, чтобы изолировать компоненты. Например, <code>frontend</code> не должен иметь прямого доступа к <code>database</code>.</p>
+                <div class="mt-4 p-4 bg-gray-900 rounded-lg text-center">
+                    <div class="flex justify-around items-center">
+                        <div class="p-3 bg-green-500 rounded-lg">Frontend</div>
+                        <div class="text-gray-500">↔️ (frontend-net) ↔️</div>
+                        <div class="p-3 bg-blue-500 rounded-lg">Backend</div>
+                        <div class="text-gray-500">↔️ (backend-net) ↔️</div>
+                        <div class="p-3 bg-red-500 rounded-lg">Database</div>
+                    </div>
+                    <p class="mt-3 text-sm text-gray-400">Frontend и Backend общаются через <code>frontend-net</code>. Backend и Database — через <code>backend-net</code>.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Хранение данных: Volumes vs Bind Mounts</h3>
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-gray-600">
+                            <th class="p-2">Характеристика</th>
+                            <th class="p-2 text-green-400">Named Volumes</th>
+                            <th class="p-2 text-yellow-400">Bind Mounts</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-700">
+                            <td class="p-2">Управление</td>
+                            <td class="p-2">Docker Engine</td>
+                            <td class="p-2">Пользователь/ОС</td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="p-2">Портативность</td>
+                            <td class="p-2">Высокая</td>
+                            <td class="p-2">Низкая (зависит от пути)</td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="p-2">Производительность</td>
+                            <td class="p-2">Высокая</td>
+                            <td class="p-2">Ниже на macOS/Windows</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 font-semibold">Основной сценарий</td>
+                            <td class="p-2 text-green-400 font-semibold">Данные приложений (БД)</td>
+                            <td class="p-2 text-yellow-400 font-semibold">Исходный код в разработке</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- Section 2: Среда разработки -->
+        <section id="section-2" class="mb-16">
+            <h2 class="section-title text-3xl font-bold text-white">Раздел 2: Продуктивная локальная разработка</h2>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Горячая перезагрузка с <code>docker compose watch</code></h3>
+                <p>Современная альтернатива связке bind mount + nodemon. Docker сам следит за изменениями и может либо синхронизировать файлы (<code>sync</code>), либо пересобрать образ (<code>rebuild</code>).</p>
+                <pre><code class="language-yaml">
+services:
+  backend:
+    build: .
+    develop:
+      watch:
+        - action: sync
+          path: ./app
+          target: /app
+        - action: rebuild
+          path: requirements.txt
+                </code></pre>
+            </div>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Многостадийные Dockerfiles (Multi-stage)</h3>
+                <p>Один Dockerfile для всех сред. Используйте <code>target</code> в <code>compose.yaml</code> для выбора нужной стадии.</p>
+                <pre><code class="language-dockerfile">
+# --- Базовая стадия ---
+FROM python:3.11-slim as base
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# --- Стадия для разработки (dev) ---
+FROM base as dev
+# Устанавливаем dev-зависимости и инструменты отладки
+COPY . .
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--reload"]
+
+# --- Стадия для продакшена (prod) ---
+FROM base as prod
+COPY . .
+# CMD запускает приложение без reload
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0"]
+                </code></pre>
+            </div>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Удаленная отладка</h3>
+                <p>Подключите IDE к процессу внутри контейнера. Общий алгоритм:</p>
+                <ol class="list-decimal list-inside space-y-2 mt-2">
+                    <li>Установить сервер отладки (<code>debugpy</code> для Python) в Dockerfile (в <code>dev</code> стадии).</li>
+                    <li>Пробросить порт отладчика в <code>compose.yaml</code> (например, <code>5678:5678</code>).</li>
+                    <li>Изменить команду запуска сервиса, чтобы он ожидал подключения отладчика.</li>
+                    <li>В IDE настроить "Remote Attach" на <code>localhost</code> и указанный порт.</li>
+                </ol>
+            </div>
+
+        </section>
+
+        <!-- Section 3: Оркестрация -->
+        <section id="section-3" class="mb-16">
+            <h2 class="section-title text-3xl font-bold text-white">Раздел 3: Расширенная оркестрация сервисов</h2>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">От "запущен" к "готов": <code>depends_on</code> и <code>healthcheck</code></h3>
+                <p><code>depends_on</code> контролирует порядок запуска, но не гарантирует готовность сервиса. Это может привести к состоянию гонки.</p>
+                <div class="grid md:grid-cols-2 gap-4 mt-4">
+                    <div class="p-4 border border-red-500 rounded-lg">
+                        <h4 class="font-semibold text-red-400">Плохо: Только `depends_on`</h4>
+                        <p class="text-sm">API может упасть, если БД запустилась, но еще не готова принимать соединения.</p>
+                        <pre class="mt-2"><code class="language-yaml">
+api:
+  build: .
+  depends_on:
+    - db
+                        </code></pre>
+                    </div>
+                    <div class="p-4 border border-green-500 rounded-lg">
+                        <h4 class="font-semibold text-green-400">Хорошо: `depends_on` + `healthcheck`</h4>
+                        <p class="text-sm">API запустится только после того, как healthcheck базы данных вернет статус `healthy`.</p>
+                        <pre class="mt-2"><code class="language-yaml">
+api:
+  build: .
+  depends_on:
+    db:
+      condition: service_healthy
+db:
+  image: postgres:15
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U postgres"]
+    interval: 5s
+    timeout: 5s
+    retries: 5
+                        </code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Профили (Profiles) для опциональных сервисов</h3>
+                <p>Запускайте только те сервисы, которые вам нужны, с помощью флага <code>--profile &lt;name&gt;</code>.</p>
+                <pre><code class="language-yaml">
+services:
+  backend:
+    # ... этот сервис запускается всегда
+
+  db_ui:
+    image: dpage/pgadmin4
+    profiles: ["tools"] # Запустится только с --profile tools
+    ports:
+      - "5050:80"
+                </code></pre>
+                <p class="mt-2">Команда для запуска: <code>docker compose --profile tools up</code></p>
+            </div>
+        </section>
+
+        <!-- Section 4: Production -->
+        <section id="section-4" class="mb-16">
+            <h2 class="section-title text-3xl font-bold text-white">Раздел 4: Путь к Production</h2>
+
+             <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Файлы-переопределения для разных сред</h3>
+                <p>Используйте несколько файлов для разделения конфигураций.</p>
+                <ul class="list-disc list-inside mt-2 space-y-1">
+                    <li><code>compose.yaml</code>: Базовая конфигурация, общая для всех.</li>
+                    <li><code>compose.override.yaml</code>: Конфигурация для локальной разработки (bind mounts, порты). Загружается по умолчанию.</li>
+                    <li><code>compose.prod.yaml</code>: Конфигурация для продакшена (политики перезапуска, без bind mounts).</li>
+                </ul>
+                <p class="mt-2">Запуск в production: <code>docker compose -f compose.yaml -f compose.prod.yaml up -d</code></p>
+            </div>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Безопасное управление секретами</h3>
+                <p>Не используйте переменные окружения для паролей и ключей API. Используйте <code>Docker Secrets</code>.</p>
+                <p>Секрет монтируется как файл в <code>/run/secrets/&lt;secret_name&gt;</code> внутри контейнера.</p>
+                 <pre><code class="language-yaml">
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      # Читаем пароль из файла секрета
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+
+secrets:
+  db_password:
+    file: ./db_password.txt # Файл с паролем на хосте
+                </code></pre>
+            </div>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Интеграция в CI/CD</h3>
+                <p>Docker Compose идеально подходит для создания эфемерных тестовых окружений.</p>
+                <div class="p-4 bg-gray-900 rounded-lg">
+                    <p>1. <code>docker compose build</code> → Сборка образов</p>
+                    <p class="ml-4">2. <code>docker compose up -d</code> → Запуск окружения</p>
+                    <p class="ml-8">3. Ожидание healthchecks → Гарантия готовности сервисов</p>
+                    <p class="ml-12">4. Запуск тестов → Выполнение интеграционных тестов</p>
+                    <p class="ml-16">5. <code>docker compose down -v</code> → Полная очистка</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Оптимизация -->
+        <section id="section-5" class="mb-16">
+            <h2 class="section-title text-3xl font-bold text-white">Раздел 5: Оптимизация для развертывания</h2>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Компактные и безопасные образы</h3>
+                <p>Многостадийные сборки — ключ к безопасности. Конечный образ должен содержать только скомпилированные артефакты и зависимости времени выполнения, без SDK, компиляторов и утилит.</p>
+                <ul class="list-disc list-inside mt-2 space-y-1">
+                    <li>✅ Уменьшенный размер образа.</li>
+                    <li>✅ Сокращенная поверхность атаки (нет <code>bash</code>, <code>curl</code>, <code>apt</code> и т.д.).</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Логирование в Production</h3>
+                <p>Драйвер по умолчанию <code>json-file</code> может заполнить диск. Используйте драйвер <code>local</code> с ротацией логов или отправляйте логи в централизованную систему (ELK, Splunk).</p>
+                <pre><code class="language-yaml">
+services:
+  backend:
+    build: .
+    logging:
+      driver: "local"
+      options:
+        max-size: "10m"
+        max-file: "3"
+                </code></pre>
+            </div>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Политики перезапуска (Restart Policies)</h3>
+                <p>Обеспечьте отказоустойчивость с помощью политик перезапуска. Самая распространенная для продакшена — <code>unless-stopped</code>.</p>
+                 <pre><code class="language-yaml">
+services:
+  api:
+    build: .
+    restart: unless-stopped # Перезапустится при сбое, но не после ручной остановки
+                </code></pre>
+            </div>
+
+            <div class="card">
+                <h3 class="text-xl font-semibold text-blue-400 mb-3">Операционные команды: шпаргалка</h3>
+                <ul class="list-none space-y-2 font-mono">
+                    <li><code>docker compose ps</code> - Показать статус сервисов</li>
+                    <li><code>docker compose logs -f api</code> - Следить за логами сервиса `api`</li>
+                    <li><code>docker compose exec db bash</code> - Зайти в контейнер `db`</li>
+                    <li><code>docker compose top backend</code> - Показать процессы в контейнере `backend`</li>
+                    <li><code>docker compose down -v</code> - Остановить всё и удалить тома</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="section-quiz">
+            <h2 class="section-title text-3xl font-bold text-white">Раздел 6: Проверь себя</h2>
+            <div id="quiz-container" class="space-y-6"></div>
+            <div id="quiz-result" class="mt-6 text-lg font-semibold text-center hidden"></div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Navigation Highlighting ---
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            sections.forEach(section => observer.observe(section));
+
+            // --- Tabs ---
+            const tabContainer = document.getElementById('tab-content');
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabName = button.dataset.tab;
+
+                    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    tabContainer.querySelectorAll('.tab-pane').forEach(pane => {
+                        if (pane.dataset.tabContent === tabName) {
+                            pane.classList.remove('hidden');
+                            pane.classList.add('active');
+                        } else {
+                            pane.classList.add('hidden');
+                            pane.classList.remove('active');
+                        }
+                    });
+                });
+            });
+
+            // --- Copy to Clipboard ---
+            document.querySelectorAll('pre').forEach(pre => {
+                const button = document.createElement('button');
+                button.innerText = 'Copy';
+                button.className = 'copy-btn';
+                pre.appendChild(button);
+
+                button.addEventListener('click', () => {
+                    const code = pre.querySelector('code').innerText;
+                    navigator.clipboard.writeText(code).then(() => {
+                        button.innerText = 'Copied!';
+                        setTimeout(() => {
+                            button.innerText = 'Copy';
+                        }, 2000);
+                    });
+                });
+            });
+
+            // --- Quiz Logic ---
+            const quizData = [
+                {
+                    question: "Какой механизм предпочтительнее для хранения данных базы данных в Docker?",
+                    options: ["Bind Mounts", "Named Volumes", "Переменные окружения"],
+                    answer: "Named Volumes"
+                },
+                {
+                    question: "Что делает директива `depends_on` с `condition: service_healthy`?",
+                    options: [
+                        "Запускает сервисы в случайном порядке",
+                        "Ждет запуска контейнера, но не его готовности",
+                        "Ждет, пока healthcheck зависимого сервиса не вернет статус 'healthy'"
+                    ],
+                    answer: "Ждет, пока healthcheck зависимого сервиса не вернет статус 'healthy'"
+                },
+                {
+                    question: "Как безопасно передать пароль базе данных в production?",
+                    options: [
+                        "Через `environment` в compose.yaml",
+                        "Записать в Dockerfile",
+                        "Использовать Docker Secrets"
+                    ],
+                    answer: "Использовать Docker Secrets"
+                },
+                {
+                    question: "Для чего используется `target` в секции `build`?",
+                    options: [
+                        "Для указания целевой ОС",
+                        "Для выбора стадии в многостадийном Dockerfile",
+                        "Для указания порта"
+                    ],
+                    answer: "Для выбора стадии в многостадийном Dockerfile"
+                }
+            ];
+
+            const quizContainer = document.getElementById('quiz-container');
+            const quizResult = document.getElementById('quiz-result');
+            let score = 0;
+
+            quizData.forEach((q, index) => {
+                const questionEl = document.createElement('div');
+                questionEl.className = 'card';
+                questionEl.innerHTML = `<h4 class="text-lg font-semibold text-white mb-4">${index + 1}. ${q.question}</h4>`;
+
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'space-y-2';
+
+                q.options.forEach(optionText => {
+                    const optionEl = document.createElement('button');
+                    optionEl.className = 'quiz-option block w-full text-left p-3 bg-gray-700 rounded-md border-2 border-transparent hover:border-blue-500';
+                    optionEl.textContent = optionText;
+
+                    optionEl.addEventListener('click', () => {
+                        // Disable all buttons for this question
+                        optionsContainer.querySelectorAll('button').forEach(btn => btn.disabled = true);
+
+                        if(optionText === q.answer) {
+                            optionEl.classList.add('correct');
+                            score++;
+                        } else {
+                            optionEl.classList.add('incorrect');
+                            // Highlight the correct answer
+                            const correctBtn = Array.from(optionsContainer.querySelectorAll('button')).find(btn => btn.textContent === q.answer);
+                            if (correctBtn) correctBtn.classList.add('correct');
+                        }
+                        checkIfQuizFinished();
+                    });
+                    optionsContainer.appendChild(optionEl);
+                });
+
+                questionEl.appendChild(optionsContainer);
+                quizContainer.appendChild(questionEl);
+            });
+
+            let answeredQuestions = 0;
+            function checkIfQuizFinished() {
+                answeredQuestions++;
+                if (answeredQuestions === quizData.length) {
+                    quizResult.classList.remove('hidden');
+                    quizResult.textContent = `Ваш результат: ${score} из ${quizData.length} правильных ответов!`;
+                     if(score === quizData.length) {
+                         quizResult.classList.add('text-green-400');
+                     } else {
+                         quizResult.classList.add('text-yellow-400');
+                     }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
