@@ -435,31 +435,24 @@ new_circle.color = <span class="string">'blue'</span>
                      <p class="text-gray-600">Для объектов, которые управляют доступом к общим ресурсам, таким как база данных или файлы логов. Считается антипаттерном, если используется без веской причины, так как создает глобальное состояние.</p>
                 </div>
                 <div>
-                <pre class="code-block h-full"><span class="comment"># Python Example: Singleton</span>
-<span class="keyword">class</span> <span class="class-name">SingletonMeta</span>(type):
-    _instances = {}
+                <pre class="code-block h-full"><span class="keyword">class</span> <span class="class-name">Singleton</span>:
+    _instance = <span class="keyword">None</span>
+    
+    <span class="keyword">def</span> <span class="function">__new__</span>(cls, *args, **kwargs):
+        <span class="keyword">if</span> <span class="keyword">not</span> cls._instance:
+            cls._instance = <span class="keyword">super</span>().<span class="function">__new__</span>(cls)
+        <span class="keyword">return</span> cls._instance
 
-    <span class="keyword">def</span> <span class="function">__call__</span>(cls, *args, **kwargs):
-        <span class="keyword">if</span> cls <span class="keyword">not in</span> cls._instances:
-            instance = <span class="keyword">super</span>().__call__(*args, **kwargs)
-            cls._instances[cls] = instance
-        <span class="keyword">return</span> cls._instances[cls]
+<span class="keyword">class</span> <span class="class-name">Logger</span>(Singleton):
+    <span class="keyword">def</span> <span class="function">__init__</span>(self):
+        <span class="keyword">if</span> <span class="keyword">not</span> <span class="function">hasattr</span>(self, <span class="string">'initialized'</span>):
+            self.logs = []
+            self.initialized = <span class="keyword">True</span>
 
-<span class="keyword">class</span> <span class="class-name">DatabaseConnection</span>(metaclass=SingletonMeta):
-    <span class="keyword">def</span> <span class="function">connect</span>(self):
-        <span class="keyword">print</span>(<span class="string">"Connecting to the database..."</span>)
-
-
-<span class="comment"># Client code</span>
-db1 = DatabaseConnection()
-db2 = DatabaseConnection()
-
-<span class="keyword">if</span> id(db1) == id(db2):
-    <span class="keyword">print</span>(<span class="string">"Singleton works, both variables contain the same instance."</span>)
-<span class="keyword">else</span>:
-    <span class="keyword">print</span>(<span class="string">"Singleton failed, variables contain different instances."</span>)
-
-db1.connect()
+<span class="comment"># Использование</span>
+logger1 = <span class="class-name">Logger</span>()
+logger2 = <span class="class-name">Logger</span>()
+<span class="function">print</span>(logger1 <span class="keyword">is</span> logger2)
 </pre>
                 </div>
              </div>
