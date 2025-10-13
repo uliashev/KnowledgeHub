@@ -403,12 +403,57 @@ client_code(WinFactory())
              <h2 class="text-3xl font-bold mb-6">Строитель (Builder)</h2>
              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div class="bg-white rounded-lg shadow-lg p-6">
-                    <h3 class="font-bold text-xl mb-2">Суть</h3>
-                    <p class="text-gray-600">Отделяет конструирование сложного объекта от его представления, так что в результате одного и того же процесса конструирования могут получаться разные представления.</p>
-                    <h3 class="font-bold text-xl mt-4 mb-2">Проблема и Решение</h3>
-                    <p class="text-gray-600"><b>Проблема:</b> Нужно создать объект `Car`, но у него может быть множество опций: тип двигателя, количество колес, цвет, наличие GPS. Конструктор с десятком параметров становится громоздким.<br><b>Решение:</b> Создается `Builder` с методами `build_engine()`, `build_wheels()`, и т.д. Клиент использует "строителя" для пошаговой сборки объекта. `Director` может управлять процессом сборки, используя одного и того же "строителя" для создания разных конфигураций.</p>
-                    <h3 class="font-bold text-xl mt-4 mb-2">Применение</h3>
-                     <p class="text-gray-600">Идеален для создания сложных объектов, когда процесс конструирования должен допускать различные представления объекта. Например, генерация отчетов в разных форматах (PDF, HTML).</p>
+                    <div class="space-y-4 text-gray-800">
+                        <h3 class="text-2xl font-semibold flex items-center gap-2">
+                            <span>🧱</span>
+                            <span>Builder (Строитель) — ключевая идея</span>
+                        </h3>
+
+                        <div>
+                            <p class="font-semibold mb-1">Главная особенность:</p>
+                            <p class="text-gray-700 leading-relaxed">
+                                <code class="px-2 py-0.5 rounded bg-gray-100 border text-gray-800">Builder</code>
+                                <span class="font-semibold"> разделяет процесс построения сложного объекта и его представление</span>
+                                (структуру). То есть — ты можешь <span class="font-semibold">поэтапно конструировать объект</span>,
+                                менять порядок шагов, но <span class="font-semibold">не менять сам класс создаваемого объекта</span>.
+                            </p>
+                        </div>
+
+                        <hr class="my-4 border-gray-200">
+
+                        <div>
+                            <h4 class="text-xl font-semibold flex items-center gap-2"><span>🔍</span><span>Когда используется Builder</span></h4>
+                            <ul class="list-disc pl-6 space-y-2 text-gray-700">
+                                <li>Когда объект <span class="font-semibold">сложный, с многими параметрами</span> или вложенными структурами.</li>
+                                <li>Когда процесс сборки можно <span class="font-semibold">разделить на шаги</span>:
+                                    <code class="px-2 py-0.5 rounded bg-gray-100 border text-gray-800">build_part_a()</code>,
+                                    <code class="px-2 py-0.5 rounded bg-gray-100 border text-gray-800">build_part_b()</code>,
+                                    <code class="px-2 py-0.5 rounded bg-gray-100 border text-gray-800">build_part_c()</code>.
+                                </li>
+                                <li>Когда <span class="font-semibold">один и тот же процесс</span> должен создавать <span class="font-semibold">разные представления</span>
+                                    (например,
+                                    <code class="px-2 py-0.5 rounded bg-gray-100 border text-gray-800">JSON</code>,
+                                    <code class="px-2 py-0.5 rounded bg-gray-100 border text-gray-800">XML</code>,
+                                    <code class="px-2 py-0.5 rounded bg-gray-100 border text-gray-800">HTML</code>
+                                    или разные конфигурации продукта).
+                                </li>
+                            </ul>
+                        </div>
+
+                        <hr class="my-4 border-gray-200">
+
+                        <div>
+                            <h4 class="text-xl font-semibold flex items-center gap-2"><span>🧩</span><span>Основные участники</span></h4>
+                            <ul class="list-disc pl-6 space-y-2 text-gray-700">
+                                <li><span class="font-semibold">Builder (интерфейс)</span> — определяет шаги построения (
+                                    <code class="px-2 py-0.5 rounded bg-gray-100 border text-gray-800">build_part_x()</code> ).
+                                </li>
+                                <li><span class="font-semibold">ConcreteBuilder</span> — реализует эти шаги и хранит результат.</li>
+                                <li><span class="font-semibold">Director (директор)</span> — управляет порядком шагов (алгоритмом сборки).</li>
+                                <li><span class="font-semibold">Product</span> — сам объект, который строится.</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
                 <div>
                 <pre class="code-block h-full"><span class="comment"># Python Example: Builder</span>
