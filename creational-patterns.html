@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивное Руководство: Порождающие Паттерны</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Subtle & Professional -->
+    <!-- Application Structure Plan: The application is structured as a single-page tabbed interface to provide a non-linear, user-driven exploration experience. A persistent top navigation bar allows users to instantly switch between a general "Обзор", detailed pages for each of the 5 patterns, and a dedicated "Сравнение" section. This structure was chosen over a linear scroll because it modularizes complex information, reduces cognitive load, and empowers users to either follow a guided path (via the flowchart in the overview) or directly access specific information. State is managed via JavaScript, which toggles the visibility of content sections, creating a seamless SPA feel without page reloads. -->
+    <!-- Visualization & Content Choices:
+        - Navigation Tabs (HTML/JS): Goal: Organize. Method: Interactive tabs control content visibility. Justification: Provides primary user navigation and structural control.
+        - Decision Flowchart (HTML/CSS): Goal: Organize. Method: Styled divs and flexbox with hover effects. Justification: Visually guides users to the correct pattern based on their problem, serving as an interactive entry point. NO SVG/Mermaid.
+        - Pattern Detail Cards (HTML/CSS): Goal: Inform. Method: Consistent card layout for each pattern's explanation, examples, and code. Justification: Standardizes information presentation for easy comparison and reading.
+        - Code Snippets (HTML/CSS): Goal: Inform. Method: Pre-formatted text with custom CSS for syntax highlighting. Justification: Clear and readable code presentation.
+        - Comparative Radar Chart (Chart.js/Canvas): Goal: Compare. Method: Interactive radar chart. Interaction: Tooltips on hover. Justification: Provides a multi-axial quantitative comparison of pattern characteristics in a visually dense format.
+        - Comparison Cards (HTML/CSS): Goal: Compare. Method: Side-by-side text blocks. Justification: Offers direct, qualitative comparisons between closely related patterns.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F5F5;
+            color: #424242;
+        }
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+            border-bottom: 3px solid transparent;
+        }
+        .nav-link.active {
+            border-bottom-color: #00796B;
+            color: #00796B;
+            font-weight: 700;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 500px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 450px;
+            }
+        }
+        .code-block {
+            background-color: #263238;
+            color: #ECEFF1;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .code-block .comment { color: #90A4AE; }
+        .code-block .keyword { color: #82AAFF; }
+        .code-block .class-name { color: #FFCB6B; }
+        .code-block .function { color: #C3E88D; }
+        .code-block .string { color: #F07178; }
+        .flowchart-node {
+            border: 2px solid #B0BEC5;
+            background-color: #FFFFFF;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: relative;
+            transition: all 0.2s ease-in-out;
+        }
+        .flowchart-node:hover {
+            border-color: #00796B;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .flowchart-arrow {
+            width: 2px;
+            background-color: #78909C;
+            position: relative;
+            margin: 0 auto;
+        }
+        .flowchart-arrow::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 10px solid #78909C;
+        }
+        .diagram-box {
+            border: 2px dashed;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        .diagram-arrow {
+            position: relative;
+            height: 40px;
+            width: 2px;
+            margin: 0 auto;
+        }
+         .diagram-arrow::after {
+            content: '▼';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row justify-between items-center py-4">
+                <h1 class="text-2xl font-bold text-gray-800">Порождающие Паттерны</h1>
+                <nav id="main-nav" class="mt-4 sm:mt-0 flex flex-wrap justify-center gap-x-4 gap-y-2">
+                    <a href="#overview" class="nav-link py-2 px-3 text-gray-600 hover:text-00796B">Обзор</a>
+                    <a href="#factory-method" class="nav-link py-2 px-3 text-gray-600 hover:text-00796B">Factory Method</a>
+                    <a href="#abstract-factory" class="nav-link py-2 px-3 text-gray-600 hover:text-00796B">Abstract Factory</a>
+                    <a href="#builder" class="nav-link py-2 px-3 text-gray-600 hover:text-00796B">Builder</a>
+                    <a href="#prototype" class="nav-link py-2 px-3 text-gray-600 hover:text-00796B">Prototype</a>
+                    <a href="#singleton" class="nav-link py-2 px-3 text-gray-600 hover:text-00796B">Singleton</a>
+                    <a href="#comparison" class="nav-link py-2 px-3 text-gray-600 hover:text-00796B">Сравнение</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+
+        <section id="overview" class="tab-content">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-extrabold text-gray-900">Решение проблем создания объектов</h2>
+                <p class="mt-4 max-w-3xl mx-auto text-lg text-gray-500">Порождающие паттерны абстрагируют процесс инстанцирования, делая систему более гибкой, управляемой и независимой от конкретных классов создаваемых объектов.</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-lg p-8">
+                 <h3 class="text-2xl font-bold text-center text-gray-800 mb-6">Как выбрать нужный паттерн?</h3>
+                 <div class="flex flex-col items-center">
+                    <div class="flowchart-node">Начало</div>
+                    <div class="flowchart-arrow" style="height: 30px;"></div>
+                    <div class="flowchart-node">Нужен один глобальный экземпляр?</div>
+                    <div class="relative w-full my-4 flex justify-center items-start">
+                        <div class="absolute top-0 h-0.5 bg-gray-300" style="width: 50%; left: 25%;"></div>
+                        <div class="w-1/2 flex flex-col items-center px-2">
+                            <div class="w-0.5 h-10 bg-gray-300"></div>
+                            <div class="text-center font-bold text-green-600">ДА</div>
+                            <div class="flowchart-arrow" style="height: 20px;"></div>
+                            <div class="flowchart-node w-full">Используй <b class="text-00796B">Singleton</b></div>
+                        </div>
+                        <div class="w-1/2 flex flex-col items-center px-2">
+                            <div class="w-0.5 h-10 bg-gray-300"></div>
+                            <div class="text-center font-bold text-red-600">НЕТ</div>
+                            <div class="flowchart-arrow" style="height: 20px;"></div>
+                            <div class="flowchart-node w-full">Нужно создавать семейства связанных объектов?</div>
+                        </div>
+                    </div>
+                    <div class="w-full flex justify-end">
+                        <div class="w-1/2 flex flex-col items-center">
+                            <div class="relative w-full my-4 flex justify-center items-start">
+                                <div class="absolute top-0 h-0.5 bg-gray-300" style="width: 100%; left: -50%;"></div>
+                                <div class="w-1/2 flex flex-col items-center px-2">
+                                    <div class="w-0.5 h-10 bg-gray-300"></div>
+                                    <div class="text-center font-bold text-green-600">ДА</div>
+                                    <div class="flowchart-arrow" style="height: 20px;"></div>
+                                    <div class="flowchart-node w-full">Используй <b class="text-00796B">Abstract Factory</b></div>
+                                </div>
+                                <div class="w-1/2 flex flex-col items-center px-2">
+                                    <div class="w-0.5 h-10 bg-gray-300"></div>
+                                    <div class="text-center font-bold text-red-600">НЕТ</div>
+                                    <div class="flowchart-arrow" style="height: 20px;"></div>
+                                    <div class="flowchart-node w-full">Объект сложный, нужна пошаговая сборка?</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="w-full flex justify-end">
+                        <div class="w-1/4 flex flex-col items-center">
+                            <div class="relative w-full my-4 flex justify-center items-start">
+                                <div class="absolute top-0 h-0.5 bg-gray-300" style="width: 100%; left: -50%;"></div>
+                                <div class="w-1/2 flex flex-col items-center px-2">
+                                    <div class="w-0.5 h-10 bg-gray-300"></div>
+                                    <div class="text-center font-bold text-green-600">ДА</div>
+                                    <div class="flowchart-arrow" style="height: 20px;"></div>
+                                    <div class="flowchart-node w-full">Используй <b class="text-00796B">Builder</b></div>
+                                </div>
+                                <div class="w-1/2 flex flex-col items-center px-2">
+                                    <div class="w-0.5 h-10 bg-gray-300"></div>
+                                    <div class="text-center font-bold text-red-600">НЕТ</div>
+                                    <div class="flowchart-arrow" style="height: 20px;"></div>
+                                    <div class="flowchart-node w-full">Используй <b class="text-00796B">Factory Method</b> или <b class="text-00796B">Prototype</b></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="factory-method" class="tab-content">
+             <h2 class="text-3xl font-bold mb-6">Фабричный Метод (Factory Method)</h2>
+             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="font-bold text-xl mb-2">Суть</h3>
+                    <p class="text-gray-600">Определяет интерфейс для создания объекта, но позволяет подклассам решать, какой класс инстанцировать. Делегирует создание экземпляров своим подклассам.</p>
+                    <h3 class="font-bold text-xl mt-4 mb-2">Проблема и Решение</h3>
+                    <p class="text-gray-600"><b>Проблема:</b> Вы пишете код для логистической компании, но типы транспорта (грузовик, корабль) определяются позже или могут меняться. Ваш основной код не должен зависеть от конкретных классов транспорта.<br><b>Решение:</b> Создается абстрактный класс `Logistic` с "фабричным методом" `create_transport()`. Конкретные классы `RoadLogistic` и `SeaLogistic` реализуют этот метод, возвращая `Truck` или `Ship` соответственно.</p>
+                    <h3 class="font-bold text-xl mt-4 mb-2">Применение</h3>
+                     <p class="text-gray-600">Часто используется в фреймворках, где код должен работать с объектами, созданными пользователем фреймворка (например, Django ORM и его поля моделей).</p>
+                </div>
+                <div>
+                <pre class="code-block h-full"><span class="comment"># Python Example: Factory Method</span>
+<span class="keyword">from</span> abc <span class="keyword">import</span> ABC, abstractmethod
+
+<span class="comment"># Creator</span>
+<span class="keyword">class</span> <span class="class-name">Logistic</span>(ABC):
+    <span class="keyword">def</span> <span class="function">plan_delivery</span>(self):
+        transport = self.<span class="function">create_transport</span>()
+        <span class="keyword">return</span> <span class="string">f"Delivery planned with {transport.deliver()}"</span>
+
+    @abstractmethod
+    <span class="keyword">def</span> <span class="function">create_transport</span>(self) -> 'Transport':
+        <span class="keyword">pass</span>
+
+<span class="comment"># Concrete Creators</span>
+<span class="keyword">class</span> <span class="class-name">RoadLogistic</span>(Logistic):
+    <span class="keyword">def</span> <span class="function">create_transport</span>(self):
+        <span class="keyword">return</span> Truck()
+
+<span class="keyword">class</span> <span class="class-name">SeaLogistic</span>(Logistic):
+    <span class="keyword">def</span> <span class="function">create_transport</span>(self):
+        <span class="keyword">return</span> Ship()
+
+<span class="comment"># Product Interface</span>
+<span class="keyword">class</span> <span class="class-name">Transport</span>(ABC):
+    @abstractmethod
+    <span class="keyword">def</span> <span class="function">deliver</span>(self): <span class="keyword">pass</span>
+
+<span class="comment"># Concrete Products</span>
+<span class="keyword">class</span> <span class="class-name">Truck</span>(Transport):
+    <span class="keyword">def</span> <span class="function">deliver</span>(self): <span class="keyword">return</span> <span class="string">"by Truck"</span>
+
+<span class="keyword">class</span> <span class="class-name">Ship</span>(Transport):
+    <span class="keyword">def</span> <span class="function">deliver</span>(self): <span class="keyword">return</span> <span class="string">"by Ship"</span>
+
+<span class="comment"># Client code</span>
+road_log = RoadLogistic()
+<span class="keyword">print</span>(road_log.plan_delivery())
+</pre>
+                </div>
+             </div>
+        </section>
+
+        <section id="abstract-factory" class="tab-content">
+             <h2 class="text-3xl font-bold mb-6">Абстрактная Фабрика (Abstract Factory)</h2>
+             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="font-bold text-xl mb-2">Суть</h3>
+                    <p class="text-gray-600">Предоставляет интерфейс для создания семейств взаимосвязанных или взаимозависимых объектов, не специфицируя их конкретных классов.</p>
+                    <h3 class="font-bold text-xl mt-4 mb-2">Проблема и Решение</h3>
+                    <p class="text-gray-600"><b>Проблема:</b> Ваше приложение должно поддерживать несколько стилей интерфейса (например, для Windows и macOS). Каждый стиль имеет свой набор элементов (кнопки, чекбоксы). Нужно гарантировать, что все элементы на экране будут из одного семейства.<br><b>Решение:</b> Создается интерфейс `GUIFactory` с методами `create_button()`, `create_checkbox()`. Затем создаются конкретные фабрики `WinFactory` и `MacFactory`, которые производят элементы в едином стиле.</p>
+                    <h3 class="font-bold text-xl mt-4 mb-2">Применение</h3>
+                     <p class="text-gray-600">Идеален, когда ваша система должна быть независима от того, как создаются и компонуются её продукты, и когда продукты должны использоваться вместе.</p>
+                </div>
+                <div>
+                <pre class="code-block h-full"><span class="comment"># Python Example: Abstract Factory</span>
+<span class="keyword">from</span> abc <span class="keyword">import</span> ABC, abstractmethod
+
+<span class="comment"># Abstract Factory</span>
+<span class="keyword">class</span> <span class="class-name">GUIFactory</span>(ABC):
+    @abstractmethod
+    <span class="keyword">def</span> <span class="function">create_button</span>(self): <span class="keyword">pass</span>
+    @abstractmethod
+    <span class="keyword">def</span> <span class="function">create_checkbox</span>(self): <span class="keyword">pass</span>
+
+<span class="comment"># Concrete Factories</span>
+<span class="keyword">class</span> <span class="class-name">WinFactory</span>(GUIFactory):
+    <span class="keyword">def</span> <span class="function">create_button</span>(self): <span class="keyword">return</span> WinButton()
+    <span class="keyword">def</span> <span class="function">create_checkbox</span>(self): <span class="keyword">return</span> WinCheckbox()
+
+<span class="keyword">class</span> <span class="class-name">MacFactory</span>(GUIFactory):
+    <span class="keyword">def</span> <span class="function">create_button</span>(self): <span class="keyword">return</span> MacButton()
+    <span class="keyword">def</span> <span class="function">create_checkbox</span>(self): <span class="keyword">return</span> MacCheckbox()
+
+<span class="comment"># Abstract Products and Concrete Products ...</span>
+<span class="keyword">class</span> <span class="class-name">Button</span>(ABC):
+    @abstractmethod
+    <span class="keyword">def</span> <span class="function">paint</span>(self): <span class="keyword">pass</span>
+<span class="keyword">class</span> <span class="class-name">WinButton</span>(Button):
+    <span class="keyword">def</span> <span class="function">paint</span>(self): <span class="keyword">print</span>(<span class="string">"Windows Button"</span>)
+<span class="keyword">class</span> <span class="class-name">MacButton</span>(Button):
+    <span class="keyword">def</span> <span class="function">paint</span>(self): <span class="keyword">print</span>(<span class="string">"macOS Button"</span>)
+
+<span class="comment"># Client code</span>
+<span class="keyword">def</span> <span class="function">client_code</span>(factory: GUIFactory):
+    button = factory.<span class="function">create_button</span>()
+    button.<span class="function">paint</span>()
+
+<span class="comment"># App for Windows</span>
+client_code(WinFactory())
+</pre>
+                </div>
+             </div>
+        </section>
+
+        <section id="builder" class="tab-content">
+             <h2 class="text-3xl font-bold mb-6">Строитель (Builder)</h2>
+             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="font-bold text-xl mb-2">Суть</h3>
+                    <p class="text-gray-600">Отделяет конструирование сложного объекта от его представления, так что в результате одного и того же процесса конструирования могут получаться разные представления.</p>
+                    <h3 class="font-bold text-xl mt-4 mb-2">Проблема и Решение</h3>
+                    <p class="text-gray-600"><b>Проблема:</b> Нужно создать объект `Car`, но у него может быть множество опций: тип двигателя, количество колес, цвет, наличие GPS. Конструктор с десятком параметров становится громоздким.<br><b>Решение:</b> Создается `Builder` с методами `build_engine()`, `build_wheels()`, и т.д. Клиент использует "строителя" для пошаговой сборки объекта. `Director` может управлять процессом сборки, используя одного и того же "строителя" для создания разных конфигураций.</p>
+                    <h3 class="font-bold text-xl mt-4 mb-2">Применение</h3>
+                     <p class="text-gray-600">Идеален для создания сложных объектов, когда процесс конструирования должен допускать различные представления объекта. Например, генерация отчетов в разных форматах (PDF, HTML).</p>
+                </div>
+                <div>
+                <pre class="code-block h-full"><span class="comment"># Python Example: Builder</span>
+<span class="keyword">from</span> abc <span class="keyword">import</span> ABC, abstractmethod
+
+<span class="keyword">class</span> <span class="class-name">Car</span>:
+    <span class="keyword">def</span> <span class="function">__init__</span>(self): self.parts = []
+    <span class="keyword">def</span> <span class="function">add</span>(self, part): self.parts.append(part)
+    <span class="keyword">def</span> <span class="function">list_parts</span>(self): <span class="keyword">print</span>(<span class="string">f"Car parts: {', '.join(self.parts)}"</span>)
+
+<span class="comment"># Builder Interface</span>
+<span class="keyword">class</span> <span class="class-name">Builder</span>(ABC):
+    @abstractmethod
+    <span class="keyword">def</span> <span class="function">build_engine</span>(self): <span class="keyword">pass</span>
+    @abstractmethod
+    <span class="keyword">def</span> <span class="function">build_wheels</span>(self): <span class="keyword">pass</span>
+
+<span class="comment"># Concrete Builder</span>
+<span class="keyword">class</span> <span class="class-name">SportsCarBuilder</span>(Builder):
+    <span class="keyword">def</span> <span class="function">__init__</span>(self): self.car = Car()
+    <span class="keyword">def</span> <span class="function">build_engine</span>(self): self.car.add(<span class="string">"V8 Engine"</span>)
+    <span class="keyword">def</span> <span class="function">build_wheels</span>(self): self.car.add(<span class="string">"4 Sport Wheels"</span>)
+    <span class="keyword">def</span> <span class="function">get_result</span>(self): <span class="keyword">return</span> self.car
+
+<span class="comment"># Director</span>
+<span class="keyword">class</span> <span class="class-name">Director</span>:
+    <span class="keyword">def</span> <span class="function">construct</span>(self, builder: Builder):
+        builder.<span class="function">build_engine</span>()
+        builder.<span class="function">build_wheels</span>()
+
+builder = SportsCarBuilder()
+director = Director()
+director.<span class="function">construct</span>(builder)
+sports_car = builder.<span class="function">get_result</span>()
+sports_car.list_parts()
+</pre>
+                </div>
+             </div>
+        </section>
+
+        <section id="prototype" class="tab-content">
+             <h2 class="text-3xl font-bold mb-6">Прототип (Prototype)</h2>
+             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="font-bold text-xl mb-2">Суть</h3>
+                    <p class="text-gray-600">Определяет виды создаваемых объектов с помощью экземпляра-прототипа и создаёт новые объекты путём копирования этого прототипа.</p>
+                    <h3 class="font-bold text-xl mt-4 mb-2">Проблема и Решение</h3>
+                    <p class="text-gray-600"><b>Проблема:</b> Создание объекта с нуля является дорогостоящей операцией (например, требует запроса к базе данных или сложных вычислений). Вам нужно множество таких объектов, отличающихся лишь некоторыми деталями.<br><b>Решение:</b> Вместо создания нового объекта через конструктор, вы берете существующий объект (прототип) и клонируете его. Затем вы изменяете состояние клона по мере необходимости. Это намного эффективнее, чем создавать объект с нуля.</p>
+                    <h3 class="font-bold text-xl mt-4 mb-2">Применение</h3>
+                     <p class="text-gray-600">Когда классы инстанцируемых объектов определяются во время выполнения, или когда создание объекта дорого, а система требует большого количества однотипных объектов.</p>
+                </div>
+                <div>
+                <pre class="code-block h-full"><span class="comment"># Python Example: Prototype</span>
+<span class="keyword">import</span> copy
+
+<span class="comment"># Prototype Interface (implicitly through clone method)</span>
+<span class="keyword">class</span> <span class="class-name">Prototype</span>:
+    <span class="keyword">def</span> <span class="function">clone</span>(self):
+        <span class="comment"># deepcopy for a fully independent clone</span>
+        <span class="keyword">return</span> copy.deepcopy(self)
+
+<span class="comment"># Concrete Prototype</span>
+<span class="keyword">class</span> <span class="class-name">Shape</span>(Prototype):
+    <span class="keyword">def</span> <span class="function">__init__</span>(self, x, y, color):
+        self.x = x
+        self.y = y
+        self.color = color
+
+    <span class="keyword">def</span> <span class="function">__str__</span>(self):
+        <span class="keyword">return</span> <span class="string">f"Shape at ({self.x}, {self.y}) with color {self.color}"</span>
+
+
+<span class="comment"># Client code</span>
+<span class="comment"># Create an initial object (prototype)</span>
+circle_prototype = Shape(10, 20, <span class="string">'red'</span>)
+
+<span class="comment"># Clone it to create a new object</span>
+new_circle = circle_prototype.clone()
+<span class="comment"># Modify the clone</span>
+new_circle.x = 50
+new_circle.color = <span class="string">'blue'</span>
+
+<span class="keyword">print</span>(<span class="string">"Original:"</span>, circle_prototype)
+<span class="keyword">print</span>(<span class="string">"Cloned and modified:"</span>, new_circle)
+</pre>
+                </div>
+             </div>
+        </section>
+
+        <section id="singleton" class="tab-content">
+             <h2 class="text-3xl font-bold mb-6">Одиночка (Singleton)</h2>
+             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="font-bold text-xl mb-2">Суть</h3>
+                    <p class="text-gray-600">Гарантирует, что у класса есть только один экземпляр, и предоставляет глобальную точку доступа к этому экземпляру.</p>
+                    <h3 class="font-bold text-xl mt-4 mb-2">Проблема и Решение</h3>
+                    <p class="text-gray-600"><b>Проблема:</b> Вам нужен объект, который должен существовать в системе в единственном экземпляре, например, объект для подключения к базе данных, менеджер конфигурации или логгер.<br><b>Решение:</b> Класс `Singleton` сам управляет своим единственным экземпляром. При первом запросе он создает объект, а при всех последующих — возвращает уже существующий. Конструктор делается приватным, чтобы предотвратить создание экземпляров извне.</p>
+                    <h3 class="font-bold text-xl mt-4 mb-2">Применение</h3>
+                     <p class="text-gray-600">Для объектов, которые управляют доступом к общим ресурсам, таким как база данных или файлы логов. Считается антипаттерном, если используется без веской причины, так как создает глобальное состояние.</p>
+                </div>
+                <div>
+                <pre class="code-block h-full"><span class="comment"># Python Example: Singleton</span>
+<span class="keyword">class</span> <span class="class-name">SingletonMeta</span>(type):
+    _instances = {}
+
+    <span class="keyword">def</span> <span class="function">__call__</span>(cls, *args, **kwargs):
+        <span class="keyword">if</span> cls <span class="keyword">not in</span> cls._instances:
+            instance = <span class="keyword">super</span>().__call__(*args, **kwargs)
+            cls._instances[cls] = instance
+        <span class="keyword">return</span> cls._instances[cls]
+
+<span class="keyword">class</span> <span class="class-name">DatabaseConnection</span>(metaclass=SingletonMeta):
+    <span class="keyword">def</span> <span class="function">connect</span>(self):
+        <span class="keyword">print</span>(<span class="string">"Connecting to the database..."</span>)
+
+
+<span class="comment"># Client code</span>
+db1 = DatabaseConnection()
+db2 = DatabaseConnection()
+
+<span class="keyword">if</span> id(db1) == id(db2):
+    <span class="keyword">print</span>(<span class="string">"Singleton works, both variables contain the same instance."</span>)
+<span class="keyword">else</span>:
+    <span class="keyword">print</span>(<span class="string">"Singleton failed, variables contain different instances."</span>)
+
+db1.connect()
+</pre>
+                </div>
+             </div>
+        </section>
+
+        <section id="comparison" class="tab-content">
+            <h2 class="text-3xl font-bold mb-8 text-center">Сравнительный Анализ</h2>
+            <div class="bg-white rounded-lg shadow-xl p-8 mb-8">
+                <h3 class="text-2xl font-bold text-center mb-4">Характеристики Паттернов</h3>
+                 <div class="chart-container">
+                    <canvas id="patternsRadarChart"></canvas>
+                </div>
+            </div>
+             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h4 class="text-xl font-bold text-center mb-4">Фабричный Метод vs Абстрактная Фабрика</h4>
+                    <p class="text-gray-700"><strong>Сходство:</strong> Оба инкапсулируют создание объектов, скрывая от клиента конкретные классы.</p>
+                    <hr class="my-4">
+                    <p class="text-gray-700"><strong>Различие:</strong> Фабричный Метод создает <strong>один</strong> продукт через наследование (подклассы решают, что создавать). Абстрактная Фабрика создает <strong>семейства</strong> связанных продуктов через композицию (клиент работает с объектом-фабрикой).</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h4 class="text-xl font-bold text-center mb-4">Абстрактная Фабрика vs Строитель</h4>
+                    <p class="text-gray-700"><strong>Сходство:</strong> Оба могут конструировать сложные, состоящие из нескольких частей объекты.</p>
+                    <hr class="my-4">
+                    <p class="text-gray-700"><strong>Различие:</strong> Абстрактная Фабрика фокусируется на создании <strong>семейств объектов</strong> за один раз. Строитель фокусируется на <strong>пошаговом создании</strong> одного сложного объекта, давая полный контроль над процессом конструирования.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const contentSections = document.querySelectorAll('.tab-content');
+            let chartInstance = null;
+
+            function showTab(hash) {
+                const targetId = hash.substring(1);
+
+                let targetFound = false;
+                contentSections.forEach(section => {
+                    if (section.id === targetId) {
+                        section.classList.add('active');
+                        targetFound = true;
+                    } else {
+                        section.classList.remove('active');
+                    }
+                });
+
+                if (!targetFound) {
+                    document.getElementById('overview').classList.add('active');
+                }
+
+                navLinks.forEach(link => {
+                    if (link.getAttribute('href') === hash) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+
+                if (targetId === 'comparison' && !chartInstance) {
+                    initRadarChart();
+                }
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetHash = this.getAttribute('href');
+                    history.pushState(null, null, targetHash);
+                    showTab(targetHash);
+                });
+            });
+
+            window.addEventListener('popstate', () => {
+                showTab(window.location.hash || '#overview');
+            });
+
+            showTab(window.location.hash || '#overview');
+
+            function initRadarChart() {
+                const ctx = document.getElementById('patternsRadarChart');
+                if (!ctx) return;
+
+                const chartData = {
+                    labels: ['Гибкость', ['Сложность', 'реализации'], ['Контроль над', 'созданием'], 'Масштабируемость', 'Переиспользование'],
+                    datasets: [{
+                        label: 'Factory Method',
+                        data: [7, 3, 6, 7, 8],
+                        fill: true,
+                        backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                        borderColor: '#2196F3',
+                        pointBackgroundColor: '#2196F3',
+                    }, {
+                        label: 'Abstract Factory',
+                        data: [8, 7, 9, 8, 6],
+                        fill: true,
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        borderColor: '#4CAF50',
+                        pointBackgroundColor: '#4CAF50',
+                    }, {
+                        label: 'Builder',
+                        data: [9, 6, 10, 7, 7],
+                        fill: true,
+                        backgroundColor: 'rgba(255, 152, 0, 0.1)',
+                        borderColor: '#FF9800',
+                        pointBackgroundColor: '#FF9800',
+                    }, {
+                        label: 'Prototype',
+                        data: [6, 2, 4, 6, 9],
+                        fill: true,
+                        backgroundColor: 'rgba(156, 39, 176, 0.1)',
+                        borderColor: '#9C27B0',
+                        pointBackgroundColor: '#9C27B0',
+                    }, {
+                        label: 'Singleton',
+                        data: [2, 1, 10, 3, 4],
+                        fill: true,
+                        backgroundColor: 'rgba(244, 67, 54, 0.1)',
+                        borderColor: '#F44336',
+                        pointBackgroundColor: '#F44336',
+                    }]
+                };
+
+                chartInstance = new Chart(ctx, {
+                    type: 'radar',
+                    data: chartData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                suggestedMin: 0,
+                                suggestedMax: 10,
+                                pointLabels: {
+                                    font: { size: 13, family: "'Inter', sans-serif" },
+                                    color: '#424242'
+                                },
+                                grid: { color: '#E0E0E0' },
+                                angleLines: { color: '#E0E0E0' },
+                                ticks: {
+                                    stepSize: 2,
+                                    backdropColor: 'rgba(255, 255, 255, 0.75)'
+                                }
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    title: function(tooltipItems) {
+                                        const item = tooltipItems[0];
+                                        let label = item.chart.data.labels[item.dataIndex];
+                                        if (Array.isArray(label)) {
+                                          return label.join(' ');
+                                        }
+                                        return label;
+                                    }
+                                }
+                            },
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: { size: 14, family: "'Inter', sans-serif" }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+
+    <a href="./index.html" class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 rounded-full bg-blue-600 text-white px-4 py-2 shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" aria-label="Домой">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M4 10v10a1 1 0 001 1h4a1 1 0 001-1v-6h4v6a1 1 0 001 1h4a1 1 0 001-1V10" />
+      </svg>
+      <span class="hidden sm:inline">Домой</span>
+    </a>
+</body>
+</html>
