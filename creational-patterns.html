@@ -260,12 +260,29 @@
             </div>
              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div class="bg-white rounded-lg shadow-lg p-6">
-                    <h3 class="font-bold text-xl mb-2">Суть</h3>
-                    <p class="text-gray-600">Определяет интерфейс для создания объекта, но позволяет подклассам решать, какой класс инстанцировать. Делегирует создание экземпляров своим подклассам.</p>
-                    <h3 class="font-bold text-xl mt-4 mb-2">Проблема и Решение</h3>
-                    <p class="text-gray-600"><b>Проблема:</b> Вы пишете код для логистической компании, но типы транспорта (грузовик, корабль) определяются позже или могут меняться. Ваш основной код не должен зависеть от конкретных классов транспорта.<br><b>Решение:</b> Создается абстрактный класс `Logistic` с "фабричным методом" `create_transport()`. Конкретные классы `RoadLogistic` и `SeaLogistic` реализуют этот метод, возвращая `Truck` или `Ship` соответственно.</p>
-                    <h3 class="font-bold text-xl mt-4 mb-2">Применение</h3>
-                     <p class="text-gray-600">Часто используется в фреймворках, где код должен работать с объектами, созданными пользователем фреймворка (например, Django ORM и его поля моделей).</p>
+                    <h3 class="text-2xl font-extrabold mb-4">1. Factory Method (через 4 объекта)</h3>
+                    <div class="space-y-4 text-gray-700 leading-relaxed">
+                      <div>
+                        <h4 class="font-semibold text-lg mb-1">Состав:</h4>
+                        <ul class="list-disc pl-6 space-y-1">
+                          <li>Абстрактный продукт</li>
+                          <li>Конкретный продукт</li>
+                          <li>Абстрактный криэйтор</li>
+                          <li>Конкретный криэйтор</li>
+                        </ul>
+                      </div>
+                      <div>
+                        <h4 class="font-semibold text-lg mb-1">Идея:</h4>
+                        <p>Создание одного типа продукта делегируется подклассу. Каждый конкретный криэйтор определяет, какой продукт создавать.</p>
+                      </div>
+                      <div>
+                        <h4 class="font-semibold text-lg mb-1">Ключевой признак:</h4>
+                        <ul class="pl-1 space-y-1">
+                          <li>➡ Каждый криэйтор создаёт один вид объекта.</li>
+                          <li>➡ Расширение — через наследование (новый подкласс-криэйтор).</li>
+                        </ul>
+                      </div>
+                    </div>
                 </div>
                 <div>
                 <pre class="code-block h-full"><span class="comment"># Python Example: Factory Method</span>
