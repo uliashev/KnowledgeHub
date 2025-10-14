@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный гид по Структурным Паттернам Проектирования</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Neutrals (Background: #f5f5f4, Text: #292524, Primary Accent: #3b82f6, Card BG: #ffffff) -->
+    <!-- Application Structure Plan: A single-page dashboard layout. A fixed sidebar lists all structural patterns for navigation. The main content area dynamically displays detailed information for the selected pattern, defaulting to a general overview. This structure is chosen for its intuitive navigation, allowing users to easily switch between patterns or focus on one without losing context, which is superior to a linear document format for comparative analysis and learning. Interactions include clicking patterns to display their details, and viewing code examples. -->
+    <!-- Visualization & Content Choices: The main overview uses a radar chart (Chart.js) to compare patterns on 'Complexity', 'Flexibility', and 'Scope' (Class vs. Object), providing a quick visual summary. Each pattern's structure is visualized using styled HTML divs and flexbox to create schematic diagrams, avoiding SVG/Mermaid per constraints. This method is interactive, with key components highlighted on hover. Textual information (Problem, Solution, Use Cases) is organized in cards for clarity. Python code is presented in styled <pre> blocks. This approach turns a static report into an interactive learning tool, promoting exploration over passive reading. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f5f4; /* stone-100 */
+            color: #292524; /* stone-800 */
+        }
+        .pattern-diagram {
+            border: 1px solid #e7e5e4; /* stone-200 */
+            border-radius: 0.5rem;
+            padding: 1rem;
+            background-color: #fafaf9; /* stone-50 */
+            transition: all 0.2s ease-in-out;
+        }
+        .diagram-box {
+            border: 2px solid #a8a29e; /* stone-400 */
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            text-align: center;
+            background-color: white;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .diagram-box:hover {
+            border-color: #3b82f6; /* blue-500 */
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transform: translateY(-2px);
+        }
+        .diagram-arrow {
+            position: relative;
+            align-self: center;
+        }
+        .diagram-arrow::after {
+            content: '→';
+            font-size: 2rem;
+            color: #78716c; /* stone-500 */
+        }
+        .code-block {
+            background-color: #1c1917; /* stone-900 */
+            color: #f5f5f4; /* stone-100 */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .sidebar-item.active {
+            background-color: #3b82f6; /* blue-500 */
+            color: white;
+            font-weight: 600;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="flex h-screen">
+
+    <aside id="sidebar" class="w-64 bg-white p-4 space-y-2 border-r border-stone-200 flex-shrink-0 h-full overflow-y-auto">
+        <h1 class="text-xl font-bold text-stone-900 pb-2 border-b border-stone-200">Структурные паттерны</h1>
+        <nav id="pattern-nav" class="space-y-1">
+        </nav>
+    </aside>
+
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+        <div id="content-container">
+        </div>
+    </main>
+
+    <script>
+        const patternData = {
+            overview: {
+                title: 'Обзор структурных паттернов',
+                content: `
+                    <p class="text-lg text-stone-700 mb-6">Структурные паттерны проектирования определяют, как классы и объекты могут быть объединены в более крупные структуры, сохраняя при этом гибкость и эффективность этих структур. Они упрощают проектирование, выявляя простые способы реализации отношений между сущностями.</p>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-2xl font-semibold mb-4 text-center text-stone-800">Сравнительные характеристики паттернов</h3>
+                        <p class="text-center text-stone-600 mb-4">На этой диаграмме показано сравнение структурных паттернов по трём ключевым метрикам: сложности реализации, гибкости (насколько легко система адаптируется к изменениям) и области применения (уровень класса или объекта).</p>
+                        <div class="chart-container">
+                            <canvas id="patternsRadarChart"></canvas>
+                        </div>
+                    </div>
+                `
+            },
+            adapter: {
+                title: 'Адаптер (Adapter)',
+                problem: 'Позволяет объектам с несовместимыми интерфейсами работать вместе. Он действует как обёртка над существующим классом, преобразуя его интерфейс в тот, который ожидает клиент.',
+                solution: {
+                    type: 'diagram',
+                    structure: `
+                        <div class="diagram-box" title="Клиент, который хочет использовать несовместимый сервис.">Клиент</div>
+                        <div class="diagram-arrow"></div>
+                        <div class="diagram-box" title="Адаптер, который преобразует вызовы клиента в формат, понятный сервису.">Адаптер</div>
+                        <div class="diagram-arrow"></div>
+                        <div class="diagram-box" title="Сервис с несовместимым интерфейсом.">Адаптируемый класс (Сервис)</div>
+                    `
+                },
+                comparison: {
+                    similarities: 'Как и Декоратор, и Прокси, Адаптер является обёрткой над другим объектом. Все они делегируют работу реальному объекту.',
+                    differences: '<strong>Адаптер</strong> изменяет интерфейс существующего объекта. <strong>Декоратор</strong> расширяет функциональность, не меняя интерфейса. <strong>Прокси</strong> имеет тот же интерфейс, что и реальный объект, но контролирует доступ к нему. <strong>Мост</strong> предназначен для разделения абстракции и реализации, в то время как Адаптер меняет уже существующий интерфейс.'
+                },
+                use_cases: 'Интеграция со сторонними библиотеками, которые имеют отличный от вашего API. Работа с унаследованным кодом. Преобразование данных из одного формата в другой (например, XML в JSON).',
+                frameworks: 'Многие фреймворки используют его неявно. Например, адаптеры для баз данных (SQLAlchemy, Django ORM), которые предоставляют единый API для работы с разными СУБД (PostgreSQL, MySQL).',
+                code: `
+class Target:
+    def request(self) -> str:
+        return "Target: Стандартное поведение."
+
+class Adaptee:
+    def specific_request(self) -> str:
+        return ".еинедевоп еоннатипА"
+
+class Adapter(Target):
+    def __init__(self, adaptee: Adaptee) -> None:
+        self.adaptee = adaptee
+
+    def request(self) -> str:
+        text = self.adaptee.specific_request()[::-1]
+        return f"Adapter: (ПЕРЕВЕДЕНО) {text}"
+
+def client_code(target: Target) -> None:
+    print(target.request(), end="")
+
+print("Клиент может работать с Target объектами:")
+target = Target()
+client_code(target)
+print("\\n")
+
+adaptee = Adaptee()
+print(f"Adaptee имеет несовместимый интерфейс: {adaptee.specific_request()}")
+print("Но клиент может работать с ним через Адаптер:")
+adapter = Adapter(adaptee)
+client_code(adapter)
+`
+            },
+            bridge: {
+                title: 'Мост (Bridge)',
+                problem: 'Разделяет один или несколько классов на две отдельные иерархии — абстракцию и реализацию, позволяя им изменяться независимо друг от друга.',
+                solution: {
+                    type: 'diagram',
+                    structure: `
+                       <div class="flex flex-col gap-4">
+                         <div class="diagram-box" title="Абстракция (например, пульт управления).">Абстракция</div>
+                         <div class="diagram-box" title="Расширенная Абстракция (например, продвинутый пульт).">Расширенная Абстракция</div>
+                       </div>
+                       <div class="diagram-arrow" style="transform: rotate(90deg);"></div>
+                       <div class="flex flex-col gap-4">
+                         <div class="diagram-box" title="Реализация (например, телевизор).">Реализация</div>
+                         <div class="diagram-box" title="Конкретная Реализация (например, конкретная модель телевизора).">Конкретная Реализация</div>
+                       </div>
+                    `
+                },
+                comparison: {
+                    similarities: 'Как и Адаптер, он направлен на работу с разными классами. Оба паттерна скрывают детали реализации от клиента.',
+                    differences: '<strong>Мост</strong> разрабатывается заранее, чтобы разделить абстракцию и реализацию. <strong>Адаптер</strong> используется для того, чтобы заставить уже существующие несовместимые классы работать вместе. Структурно, Мост часто похож на паттерн Стратегия, но решает другую проблему: Стратегия позволяет менять алгоритмы внутри одного объекта, а Мост разделяет большие иерархии классов.'
+                },
+                use_cases: 'Поддержка нескольких платформ (например, GUI для Windows, macOS, Linux). Разделение большого класса с несколькими вариантами функциональности на независимые иерархии (например, пульт управления для разных устройств).',
+                frameworks: 'Драйверы для баз данных (JDBC API — это абстракция, а драйверы — реализации). Графические библиотеки, которые должны работать с разными графическими API (OpenGL, DirectX).',
+                code: `
+from __future__ import annotations
+from abc import ABC, abstractmethod
+
+class Abstraction:
+    def __init__(self, implementation: Implementation) -> None:
+        self.implementation = implementation
+
+    def operation(self) -> str:
+        return (f"Abstraction: Базовая операция с:\\n"
+                f"{self.implementation.operation_implementation()}")
+
+class Implementation(ABC):
+    @abstractmethod
+    def operation_implementation(self) -> str:
+        pass
+
+class ConcreteImplementationA(Implementation):
+    def operation_implementation(self) -> str:
+        return "ConcreteImplementationA: Результат на платформе A."
+
+class ConcreteImplementationB(Implementation):
+    def operation_implementation(self) -> str:
+        return "ConcreteImplementationB: Результат на платформе B."
+
+implementation_a = ConcreteImplementationA()
+abstraction = Abstraction(implementation_a)
+print(abstraction.operation())
+print("\\n")
+implementation_b = ConcreteImplementationB()
+abstraction = Abstraction(implementation_b)
+print(abstraction.operation())
+`
+            },
+            composite: {
+                title: 'Компоновщик (Composite)',
+                problem: 'Позволяет сгруппировать множество объектов в древовидную структуру и работать с ней так, как будто это единичный объект.',
+                solution: {
+                    type: 'diagram',
+                    structure: `
+                        <div class="diagram-box" title="Общий интерфейс для простых и составных объектов.">Компонент</div>
+                        <div class="diagram-arrow" style="transform: rotate(90deg);"></div>
+                        <div class="flex gap-4">
+                           <div class="diagram-box" title="Конечный узел дерева, не имеющий дочерних элементов.">Лист</div>
+                           <div class="diagram-box" title="Узел, который может содержать другие объекты (листья или контейнеры).">Контейнер (Композит)</div>
+                        </div>
+                    `
+                },
+                comparison: {
+                    similarities: 'Позволяет создавать сложные структуры из простых объектов, как и Строитель. Использует рекурсию для обхода структуры.',
+                    differences: '<strong>Компоновщик</strong> заставляет клиента работать с простыми и составными объектами через единый интерфейс. <strong>Декоратор</strong> расширяет один объект, а Компоновщик работает с множеством. <strong>Итератор</strong> может использоваться для обхода дерева Компоновщика.'
+                },
+                use_cases: 'Представление иерархических структур: UI-элементы (окно содержит панели, которые содержат кнопки), файловые системы (папка содержит файлы и другие папки), древовидные организационные структуры.',
+                frameworks: 'Многие GUI-фреймворки (например, React, Vue, Swing в Java), где компоненты могут содержать другие компоненты. Системы моделирования, где сложные объекты состоят из более простых частей.',
+                code: `
+from __future__ import annotations
+from abc import ABC, abstractmethod
+from typing import List
+
+class Component(ABC):
+    def add(self, component: Component) -> None: pass
+    def remove(self, component: Component) -> None: pass
+    @abstractmethod
+    def operation(self) -> str: pass
+
+class Leaf(Component):
+    def operation(self) -> str:
+        return "Leaf"
+
+class Composite(Component):
+    def __init__(self) -> None:
+        self._children: List[Component] = []
+
+    def add(self, component: Component) -> None:
+        self._children.append(component)
+
+    def remove(self, component: Component) -> None:
+        self._children.remove(component)
+
+    def operation(self) -> str:
+        results = []
+        for child in self._children:
+            results.append(child.operation())
+        return f"Branch({'+'.join(results)})"
+
+tree = Composite()
+branch1 = Composite()
+branch1.add(Leaf())
+branch1.add(Leaf())
+tree.add(branch1)
+tree.add(Leaf())
+print(f"Результат: {tree.operation()}")
+`
+            },
+            decorator: {
+                title: 'Декоратор (Decorator)',
+                problem: 'Позволяет динамически добавлять объектам новую функциональность, оборачивая их в полезные «обёртки».',
+                solution: {
+                    type: 'diagram',
+                    structure: `
+                        <div class="diagram-box" title="Общий интерфейс для реального объекта и декораторов.">Компонент</div>
+                        <div class="diagram-arrow"></div>
+                        <div class="diagram-box" title="Объект, к которому добавляется новая функциональность.">Конкретный Компонент</div>
+                        <div class="diagram-arrow"></div>
+                        <div class="diagram-box" title="Обёртка, которая добавляет новое поведение до или после вызова метода оригинального объекта.">Декоратор</div>
+                    `
+                },
+                comparison: {
+                    similarities: 'Как и Прокси, является обёрткой. Позволяет изменять поведение объекта, как и Стратегия.',
+                    differences: '<strong>Декоратор</strong> добавляет новую функциональность существующему объекту, не меняя его интерфейс. <strong>Адаптер</strong> меняет интерфейс. <strong>Прокси</strong> контролирует доступ, а не добавляет функциональность. <strong>Декоратор</strong> можно применять рекурсивно, создавая цепочку обёрток.'
+                },
+                use_cases: 'Добавление функциональности без использования наследования. Например, добавление сжатия или шифрования к потокам данных, добавление логирования или кеширования к вызовам методов.',
+                frameworks: 'В Python декораторы функций (`@decorator`) являются прямой реализацией этого паттерна. Веб-фреймворки (Flask, Django) используют их для добавления аутентификации, логирования к обработчикам запросов. Java I/O Streams (e.g., `new BufferedReader(new FileReader(...))`).',
+                code: `
+class Component:
+    def operation(self) -> str:
+        return "Component"
+
+class Decorator(Component):
+    _component: Component = None
+    def __init__(self, component: Component) -> None:
+        self._component = component
+    @property
+    def component(self) -> Component:
+        return self._component
+    def operation(self) -> str:
+        return self._component.operation()
+
+class ConcreteDecoratorA(Decorator):
+    def operation(self) -> str:
+        return f"ConcreteDecoratorA({self.component.operation()})"
+
+class ConcreteDecoratorB(Decorator):
+    def operation(self) -> str:
+        return f"ConcreteDecoratorB({self.component.operation()})"
+
+simple = Component()
+print(f"Простой компонент: {simple.operation()}")
+decorator1 = ConcreteDecoratorA(simple)
+decorator2 = ConcreteDecoratorB(decorator1)
+print(f"Декорированный компонент: {decorator2.operation()}")
+`
+            },
+            facade: {
+                title: 'Фасад (Facade)',
+                problem: 'Предоставляет простой (но урезанный) интерфейс к сложной системе классов, библиотеке или фреймворку.',
+                solution: {
+                    type: 'diagram',
+                    structure: `
+                        <div class="diagram-box" title="Клиент, которому не нужно знать о сложности подсистемы.">Клиент</div>
+                        <div class="diagram-arrow"></div>
+                        <div class="diagram-box" title="Фасад, предоставляющий простой интерфейс.">Фасад</div>
+                        <div class="diagram-arrow"></div>
+                        <div class="diagram-box" title="Множество сложных классов, с которыми работает Фасад.">Сложная подсистема</div>
+                    `
+                },
+                comparison: {
+                    similarities: 'Как и Адаптер, он упрощает работу с другими классами. Может выглядеть как Одиночка, если фасадный класс должен быть один на всю систему.',
+                    differences: '<strong>Фасад</strong> определяет новый, упрощённый интерфейс для работы с подсистемой. <strong>Адаптер</strong> пытается привести существующий интерфейс к другому существующему интерфейсу. Фасад скрывает сложность, а Адаптер просто преобразует интерфейс.'
+                },
+                use_cases: 'Упрощение работы со сложными библиотеками (например, обработка видео, AI). Разделение большой системы на слои с помощью фасадов для каждого слоя.',
+                frameworks: 'Многие библиотеки предоставляют фасадные классы для наиболее частых операций. Например, в библиотеке `requests` в Python, методы `requests.get()`, `requests.post()` являются фасадом над сложной системой работы с HTTP-запросами.',
+                code: `
+class Subsystem1:
+    def operation1(self) -> str: return "Subsystem1: Ready!"
+    def operation_n(self) -> str: return "Subsystem1: Go!"
+
+class Subsystem2:
+    def operation1(self) -> str: return "Subsystem2: Get ready!"
+    def operation_z(self) -> str: return "Subsystem2: Fire!"
+
+class Facade:
+    def __init__(self, subsystem1: Subsystem1, subsystem2: Subsystem2) -> None:
+        self._subsystem1 = subsystem1 or Subsystem1()
+        self._subsystem2 = subsystem2 or Subsystem2()
+
+    def operation(self) -> str:
+        results = []
+        results.append("Facade initializes subsystems:")
+        results.append(self._subsystem1.operation1())
+        results.append(self._subsystem2.operation1())
+        results.append("Facade orders subsystems to perform the action:")
+        results.append(self._subsystem1.operation_n())
+        results.append(self._subsystem2.operation_z())
+        return "\\n".join(results)
+
+subsystem1 = Subsystem1()
+subsystem2 = Subsystem2()
+facade = Facade(subsystem1, subsystem2)
+print(facade.operation())
+`
+            },
+            flyweight: {
+                title: 'Легковес (Flyweight)',
+                problem: 'Позволяет уместить в памяти большее количество объектов за счёт разделения общего состояния между ними.',
+                solution: {
+                    type: 'diagram',
+                    structure: `
+                        <div class="diagram-box" title="Фабрика, которая создаёт или возвращает существующие легковесы.">Фабрика Легковесов</div>
+                        <div class="diagram-arrow" style="transform: rotate(90deg);"></div>
+                        <div class="diagram-box" title="Объект, содержащий общее, разделяемое состояние.">Легковес</div>
+                        <div class="diagram-arrow"></div>
+                         <div class="diagram-box" title="Клиент, который передаёт уникальное (внешнее) состояние легковесу.">Клиент</div>
+                    `
+                },
+                comparison: {
+                    similarities: 'Может быть реализован с помощью Фабричного метода или Абстрактной фабрики для создания легковесных объектов. Состояния легковесов могут быть реализованы как объекты-Стратегии.',
+                    differences: '<strong>Легковес</strong> экономит память, разделяя состояние, в то время как другие структурные паттерны фокусируются на организации связей. <strong>Компоновщик</strong> часто используется для представления иерархии легковесов.'
+                },
+                use_cases: 'Когда в программе нужно большое количество однотипных объектов (например, символы в текстовом редакторе, частицы в игре, ячейки в большой таблице). Экономия памяти является ключевой целью.',
+                frameworks: 'Кеширование строк в языках программирования (например, в Java и Python одинаковые строки могут ссылаться на один и тот же объект в памяти). Рендеринг большого количества одинаковых объектов в игровых движках (деревья, камни).',
+                code: `
+import json
+
+class Flyweight:
+    def __init__(self, shared_state: str) -> None:
+        self._shared_state = shared_state
+
+    def operation(self, unique_state: str) -> None:
+        s = json.dumps(self._shared_state)
+        u = json.dumps(unique_state)
+        print(f"Flyweight: Общее({s}) и уникальное({u}) состояние.", end="")
+
+class FlyweightFactory:
+    _flyweights = {}
+    def get_flyweight(self, shared_state) -> Flyweight:
+        key = str(shared_state)
+        if not self._flyweights.get(key):
+            print("FlyweightFactory: Легковес не найден, создаю новый.")
+            self._flyweights[key] = Flyweight(shared_state)
+        return self._flyweights[key]
+
+factory = FlyweightFactory()
+flyweight1 = factory.get_flyweight(["Toyota", "Camry", "pink"])
+flyweight1.operation(["owner1", "plate123"])
+print("\\n")
+flyweight2 = factory.get_flyweight(["Toyota", "Camry", "pink"])
+flyweight2.operation(["owner2", "plate456"])
+`
+            },
+            proxy: {
+                title: 'Заместитель (Proxy)',
+                problem: 'Позволяет подставить вместо реального объекта специальный объект-заменитель. Этот объект перехватывает вызовы к оригинальному объекту, позволяя сделать что-то до или после передачи вызова.',
+                solution: {
+                    type: 'diagram',
+                    structure: `
+                        <div class="diagram-box" title="Клиент, который работает с объектом через общий интерфейс.">Клиент</div>
+                        <div class="diagram-arrow"></div>
+                        <div class="diagram-box" title="Прокси, который имеет тот же интерфейс, что и реальный объект, и контролирует доступ к нему.">Прокси</div>
+                        <div class="diagram-arrow"></div>
+                        <div class="diagram-box" title="Реальный объект, работу которого контролирует Прокси.">Реальный Субъект</div>
+                    `
+                },
+                comparison: {
+                    similarities: 'Как и Декоратор, и Адаптер, является обёрткой. Имеет тот же интерфейс, что и реальный объект.',
+                    differences: '<strong>Прокси</strong> контролирует доступ к объекту (ленивая инициализация, контроль доступа, логирование). <strong>Декоратор</strong> добавляет новую функциональность. <strong>Адаптер</strong> изменяет интерфейс. Прокси может управлять жизненным циклом объекта, а Декоратор — нет.'
+                },
+                use_cases: 'Ленивая инициализация («виртуальный прокси»), защита доступа («защищающий прокси»), логирование запросов («логирующий прокси»), кеширование, удалённый доступ к объекту (когда объект находится в другом адресном пространстве).',
+                frameworks: 'ORM (Object-Relational Mapping), такие как SQLAlchemy или Hibernate, используют прокси для ленивой загрузки связанных объектов. Фреймворки для удаленного вызова процедур (RPC).',
+                code: `
+from abc import ABC, abstractmethod
+
+class Subject(ABC):
+    @abstractmethod
+    def request(self) -> None: pass
+
+class RealSubject(Subject):
+    def request(self) -> None:
+        print("RealSubject: Обработка запроса.")
+
+class Proxy(Subject):
+    def __init__(self, real_subject: RealSubject) -> None:
+        self._real_subject = real_subject
+
+    def request(self) -> None:
+        if self.check_access():
+            self._real_subject.request()
+            self.log_access()
+
+    def check_access(self) -> bool:
+        print("Proxy: Проверка доступа перед реальным запросом.")
+        return True
+
+    def log_access(self) -> None:
+        print("Proxy: Логирование запроса.")
+
+real_subject = RealSubject()
+proxy = Proxy(real_subject)
+proxy.request()
+`
+            }
+        };
+
+        const contentContainer = document.getElementById('content-container');
+        const navContainer = document.getElementById('pattern-nav');
+
+        function renderContent(patternKey) {
+            const data = patternData[patternKey];
+            if (!data) return;
+
+            let contentHTML = `<div class="space-y-8">
+                <h2 class="text-4xl font-bold text-stone-900 border-b pb-4">${data.title}</h2>
+            `;
+
+            if (patternKey === 'overview') {
+                contentHTML += data.content;
+            } else {
+                contentHTML += `
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-3 text-stone-800">Проблема</h3>
+                        <p class="text-lg text-stone-700 bg-white p-6 rounded-lg shadow-sm">${data.problem}</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-3 text-stone-800">Решение и Структура</h3>
+                        <div class="pattern-diagram flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8">
+                           ${data.solution.structure}
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-3 text-stone-800">Сравнение с другими паттернами</h3>
+                        <div class="bg-white p-6 rounded-lg shadow-sm space-y-4">
+                            <div>
+                                <h4 class="font-semibold text-stone-700">Сходства:</h4>
+                                <p class="text-stone-600">${data.comparison.similarities}</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-stone-700">Различия:</h4>
+                                <p class="text-stone-600">${data.comparison.differences}</p>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-2xl font-semibold mb-3 text-stone-800">Реальные примеры</h3>
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <p class="text-stone-600">${data.use_cases}</p>
+                            </div>
+                        </div>
+                        <div>
+                           <h3 class="text-2xl font-semibold mb-3 text-stone-800">Применение во фреймворках</h3>
+                           <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <p class="text-stone-600">${data.frameworks}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-3 text-stone-800">Пример кода на Python</h3>
+                        <div class="code-block">
+                            <pre><code>${data.code.trim().replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>
+                        </div>
+                    </div>
+                `;
+            }
+
+            contentHTML += `</div>`;
+            contentContainer.innerHTML = contentHTML;
+
+            if (patternKey === 'overview') {
+                renderRadarChart();
+            }
+
+            updateActiveNavItem(patternKey);
+        }
+
+        function renderRadarChart() {
+            const ctx = document.getElementById('patternsRadarChart')?.getContext('2d');
+            if (!ctx) return;
+
+            const chartData = {
+                labels: ['Адаптер', 'Мост', 'Компоновщик', 'Декоратор', 'Фасад', 'Легковес', 'Заместитель'],
+                datasets: [
+                    {
+                        label: 'Сложность',
+                        data: [2, 4, 3, 3, 1, 5, 2],
+                        backgroundColor: 'rgba(251, 146, 60, 0.2)', // orange-400
+                        borderColor: 'rgba(251, 146, 60, 1)',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Гибкость',
+                        data: [2, 5, 4, 5, 1, 3, 4],
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)', // blue-500
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 2
+                    },
+                     {
+                        label: 'Область (1=Класс, 5=Объект)',
+                        data: [5, 5, 5, 5, 5, 5, 5], // Большинство структурных паттернов объектные
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)', // emerald-500
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 2
+                    }
+                ]
+            };
+
+            new Chart(ctx, {
+                type: 'radar',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                           position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += context.raw;
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: '#d6d3d1' // stone-300
+                            },
+                            grid: {
+                                color: '#e7e5e4' // stone-200
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 12
+                                },
+                                color: '#44403c' // stone-700
+                            },
+                            ticks: {
+                                beginAtZero: true,
+                                max: 5,
+                                min: 0,
+                                stepSize: 1,
+                                backdropColor: 'rgba(255, 255, 255, 0.75)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function setupNavigation() {
+            let navHTML = `<a href="#" data-pattern="overview" class="sidebar-item block px-4 py-2 rounded-md hover:bg-stone-100 transition-colors">Обзор</a>`;
+            Object.keys(patternData).forEach(key => {
+                if (key !== 'overview') {
+                    navHTML += `<a href="#" data-pattern="${key}" class="sidebar-item block px-4 py-2 rounded-md hover:bg-stone-100 transition-colors">${patternData[key].title}</a>`;
+                }
+            });
+            navContainer.innerHTML = navHTML;
+
+            navContainer.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = e.target.closest('a');
+                if (target && target.dataset.pattern) {
+                    renderContent(target.dataset.pattern);
+                }
+            });
+        }
+
+        function updateActiveNavItem(activePatternKey) {
+            const navItems = navContainer.querySelectorAll('.sidebar-item');
+            navItems.forEach(item => {
+                if (item.dataset.pattern === activePatternKey) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupNavigation();
+            renderContent('overview');
+        });
+    </script>
+</body>
+</html>
