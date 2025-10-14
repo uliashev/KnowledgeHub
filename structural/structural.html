@@ -9,6 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Highlight.js for syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <!-- Chosen Palette: Calm Neutrals (Background: #f5f5f4, Text: #292524, Primary Accent: #3b82f6, Card BG: #ffffff) -->
     <!-- Application Structure Plan: A single-page dashboard layout. A fixed sidebar lists all structural patterns for navigation. The main content area dynamically displays detailed information for the selected pattern, defaulting to a general overview. This structure is chosen for its intuitive navigation, allowing users to easily switch between patterns or focus on one without losing context, which is superior to a linear document format for comparative analysis and learning. Interactions include clicking patterns to display their details, and viewing code examples. -->
     <!-- Visualization & Content Choices: The main overview uses a radar chart (Chart.js) to compare patterns on 'Complexity', 'Flexibility', and 'Scope' (Class vs. Object), providing a quick visual summary. Each pattern's structure is visualized using styled HTML divs and flexbox to create schematic diagrams, avoiding SVG/Mermaid per constraints. This method is interactive, with key components highlighted on hover. Textual information (Problem, Solution, Use Cases) is organized in cards for clarity. Python code is presented in styled <pre> blocks. This approach turns a static report into an interactive learning tool, promoting exploration over passive reading. -->
@@ -531,7 +534,7 @@ proxy.request()
                     <div>
                         <h3 class="text-2xl font-semibold mb-3 text-stone-800">Пример кода на Python</h3>
                         <div class="code-block">
-                            <pre><code>${data.code.trim().replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>
+                            <pre><code class="language-python">${data.code.trim().replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>
                         </div>
                     </div>
                 `;
@@ -542,6 +545,13 @@ proxy.request()
 
             if (patternKey === 'overview') {
                 renderRadarChart();
+            }
+
+            // Apply syntax highlighting for code blocks if Highlight.js is available
+            if (window.hljs) {
+                document.querySelectorAll('.code-block pre code').forEach((el) => {
+                    hljs.highlightElement(el);
+                });
             }
 
             updateActiveNavItem(patternKey);
